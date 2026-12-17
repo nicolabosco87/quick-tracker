@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { PopupPosition, PopupSize, Settings } from "../state/types";
-import { calculateReminderMinutes } from "./utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ActiveDay, PopupPosition, PopupSize, Settings, TrackingMode } from "../state/types";
+import { calculateReminderMinutes, isReminderTime } from "./utils";
 
 describe("Check schedules", () => {
   it("Should create a schedule", () => {
@@ -18,7 +18,7 @@ describe("Check schedules", () => {
       popupSize: PopupSize.Small,
       popupWidth: 300,
       popupHeight: 400,
-      temporaryDisabled: false,
+      mode: TrackingMode.Active,
     };
 
     const minutes = calculateReminderMinutes(settings);
@@ -51,7 +51,7 @@ describe("Check schedules", () => {
       popupSize: PopupSize.Small,
       popupWidth: 300,
       popupHeight: 400,
-      temporaryDisabled: false,
+      mode: TrackingMode.Active,
     };
 
     const minutes = calculateReminderMinutes(settings);
@@ -66,5 +66,67 @@ describe("Check schedules", () => {
     expect(minutes.includes("18:00")).toBeTruthy();
     expect(minutes.includes("18:30")).toBeFalsy();
     expect(minutes.length).toBe(16);
+  });
+});
+
+const reminderSettings = (overrides: Partial<Settings> = {}): Settings => {
+  return {
+    frequency: 30,
+    maxSuggestions: 6,
+    ranges: [{ start: "09:00", end: "18:00" }],
+    activeDays: [ActiveDay.Thursday],
+    popupPosition: PopupPosition.TopLeft,
+    popupSize: PopupSize.Small,
+    popupWidth: 300,
+    popupHeight: 400,
+    mode: TrackingMode.Active,
+    ...overrides,
+  };
+};
+
+describe("isReminderTime", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks on an active day inside the schedule", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 10, 30, 0));
+
+    expect(isReminderTime(reminderSettings())).toBe(true);
+  });
+
+  it("stays quiet outside the active hours", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 8, 30, 0));
+
+    expect(isReminderTime(reminderSettings())).toBe(false);
+  });
+
+  it("stays quiet on a day that is not active", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 19, 10, 30, 0));
+
+    expect(isReminderTime(reminderSettings())).toBe(false);
+  });
+
+  it("does not ask while vacation mode is on", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 10, 30, 0));
+
+    expect(isReminderTime(reminderSettings({ mode: TrackingMode.Vacation }))).toBe(false);
+  });
+
+  it("does not ask when an older pause flag is still the only signal", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 17, 10, 30, 0));
+
+    const legacy = {
+      ...reminderSettings(),
+      mode: undefined,
+      temporaryDisabled: true,
+    };
+
+    expect(isReminderTime(legacy as unknown as Settings)).toBe(false);
   });
 });

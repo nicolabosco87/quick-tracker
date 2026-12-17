@@ -1,6 +1,7 @@
 import { getAll } from "@tauri-apps/api/window";
 import dayjs from "dayjs";
-import { ActiveDay, Settings } from "../state/types";
+import { ActiveDay, Settings, TrackingMode } from "../state/types";
+import { resolveTrackingMode } from "./tracking-mode";
 
 export const minimizeWindow = () => {
   const windows = getAll();
@@ -40,7 +41,7 @@ export const calculateReminderMinutes = (settings: Settings): string[] => {
 export const isReminderTime = (settings: Settings) => {
   const nowDay = String(dayjs().get("day")) as ActiveDay;
 
-  if (settings.temporaryDisabled) {
+  if (resolveTrackingMode(settings) === TrackingMode.Vacation) {
     return false;
   }
 

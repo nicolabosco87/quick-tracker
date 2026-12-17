@@ -28,6 +28,12 @@ export enum ActiveDay {
   Saturday = "6",
 }
 
+/** Active asks on schedule. Vacation keeps the reminder from asking. */
+export enum TrackingMode {
+  Active = "Active",
+  Vacation = "Vacation",
+}
+
 export type Range = {
   start: string;
   end: string;
@@ -56,5 +62,5 @@ export type Settings = {
   popupWidth: number;
   popupHeight: number;
   activeDays: ActiveDay[];
-  temporaryDisabled: boolean;
+  mode: TrackingMode;
 };

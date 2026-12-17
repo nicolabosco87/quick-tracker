@@ -1,10 +1,12 @@
 import { Alert, AppShell } from "@mantine/core";
-import { IconAlertCircle, IconSquare, IconX } from "@tabler/icons-react";
+import { IconBeach, IconSquare, IconX } from "@tabler/icons-react";
 import { appWindow } from "@tauri-apps/api/window";
 import { ReactNode } from "react";
 import { useSnapshot } from "valtio";
 import { useIsDevice } from "../hooks/mediaHooks";
+import { resolveTrackingMode } from "../lib/tracking-mode";
 import { state } from "../state/state";
+import { TrackingMode } from "../state/types";
 import classes from "./layout.module.css";
 import { Menu } from "./Menu";
 
@@ -14,9 +16,7 @@ type TLayoutProps = {
 
 export const Layout = ({ children }: TLayoutProps) => {
   const isDevice = useIsDevice();
-  const {
-    settings: { temporaryDisabled },
-  } = useSnapshot(state);
+  const { settings } = useSnapshot(state);
 
   return (
     <AppShell
@@ -55,9 +55,9 @@ export const Layout = ({ children }: TLayoutProps) => {
       </AppShell.Navbar>
 
       <AppShell.Main className={classes.main}>
-        {temporaryDisabled ? (
-          <Alert mb="md" color="red" variant="light" icon={<IconAlertCircle size={18} />} title="Reminders paused">
-            Quick Tracker is currently disabled.
+        {resolveTrackingMode(settings) === TrackingMode.Vacation ? (
+          <Alert mb="md" color="orange" variant="light" icon={<IconBeach size={18} />} title="Vacation mode">
+            The reminder will not ask what you are doing until you switch back to Active.
           </Alert>
         ) : null}
         {children}

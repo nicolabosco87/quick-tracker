@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
+import { mergeTrackingSettings } from "../lib/tracking-mode";
 import { state } from "./state";
-import { Frequency, Settings, type Track } from "./types";
+import { Frequency, Settings, TrackingMode, type Track } from "./types";
 
 export const addTrack = (track: string, duration: Frequency, startTime = new Date()) => {
   state.trackings.push({
@@ -32,4 +33,16 @@ export const editTrack = (track: Track) => {
 
 export const updateSettings = (settings: Settings) => {
   state.settings = settings;
+};
+
+/** Stores Active or Vacation without waiting for the rest of the settings form. */
+export const setTrackingMode = (mode: TrackingMode) => {
+  if (mode !== TrackingMode.Active && mode !== TrackingMode.Vacation) {
+    return;
+  }
+
+  state.settings = mergeTrackingSettings(state.settings, {
+    ...state.settings,
+    mode,
+  });
 };

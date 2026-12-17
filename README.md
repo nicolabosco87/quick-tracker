@@ -14,6 +14,7 @@ The reminder will also visualize the last tracked activities as suggestions.
 
 ## Settings
 
+- Active or vacation mode. Vacation stops the reminder from asking
 - Reminder appear times
 - Range when reminder will be active
 - Position of the reminder in the primary screen

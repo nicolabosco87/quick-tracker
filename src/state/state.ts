@@ -9,8 +9,8 @@ import {
   DEFAULT_POPUP_SIZE,
   DEFAULT_POPUP_WIDTH,
 } from "../consts";
-import { popupSizeFromSettings } from "../lib/popup-size";
-import { ActiveDay, State } from "./types";
+import { mergeTrackingSettings } from "../lib/tracking-mode";
+import { ActiveDay, State, TrackingMode } from "./types";
 
 export const STATE_STORAGE_KEY = "tracker";
 
@@ -31,7 +31,7 @@ export const initialState: State = {
     popupWidth: DEFAULT_POPUP_WIDTH,
     popupHeight: DEFAULT_POPUP_HEIGHT,
     activeDays: [ActiveDay.Monday, ActiveDay.Tuesday, ActiveDay.Wednesday, ActiveDay.Thursday, ActiveDay.Friday],
-    temporaryDisabled: false,
+    mode: TrackingMode.Active,
   },
 };
 
@@ -52,16 +52,8 @@ export const loadFromDisk = async () => {
   try {
     const rawData = await readTextFile("qts.json", { dir: BaseDirectory.Home });
     const data = JSON.parse(rawData);
-    const mergedSettings = { ...initialState.settings, ...data.settings };
 
-    state.settings = {
-      ...mergedSettings,
-      popupSize: popupSizeFromSettings({
-        popupSize: data.settings?.popupSize,
-        popupWidth: mergedSettings.popupWidth,
-        popupHeight: mergedSettings.popupHeight,
-      }),
-    };
+    state.settings = mergeTrackingSettings(initialState.settings, data.settings);
     state.trackings = data.trackings ?? initialState.trackings;
     state.version = version; // Set last version
     loadedFromDisk = true;

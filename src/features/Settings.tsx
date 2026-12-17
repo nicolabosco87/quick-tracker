@@ -9,7 +9,6 @@ import {
   SegmentedControl,
   Select,
   Stack,
-  Switch,
   Text,
 } from "@mantine/core";
 import { TimeInput } from "@mantine/dates";
@@ -20,6 +19,7 @@ import dayjs from "dayjs";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
+import { TrackingModeControl } from "../components/TrackingModeControl";
 import {
   DEFAULT_FREQUENCY,
   DEFAULT_MAX_SUGGESTIONS,
@@ -34,6 +34,7 @@ import {
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
 import { applyTimeInputValue, toTimeInputValue } from "../lib/date-input";
 import { popupSizeFromSettings, resolvePopupSize } from "../lib/popup-size";
+import { resolveTrackingMode } from "../lib/tracking-mode";
 import { yupFormValidator } from "../lib/yup-form";
 import { updateSettings } from "../state/actions";
 import { state } from "../state/state";
@@ -48,7 +49,6 @@ interface FormValues {
   popupWidth: number;
   popupHeight: number;
   activeDays: string[];
-  temporaryDisabled: boolean;
 }
 
 const schema = Yup.object({
@@ -123,7 +123,6 @@ export const Settings = () => {
       }),
       popupWidth: settings?.popupWidth ?? DEFAULT_POPUP_WIDTH,
       popupHeight: settings?.popupHeight ?? DEFAULT_POPUP_HEIGHT,
-      temporaryDisabled: settings.temporaryDisabled,
     },
     validate: yupFormValidator(schema),
   });
@@ -147,7 +146,7 @@ export const Settings = () => {
       popupSize: formValues.popupSize,
       popupWidth: popupDimensions.width,
       popupHeight: popupDimensions.height,
-      temporaryDisabled: formValues.temporaryDisabled,
+      mode: resolveTrackingMode(state.settings),
     });
     notifications.show({
       autoClose: 5000,
@@ -164,6 +163,16 @@ export const Settings = () => {
       </SectionTitle>
       <form onSubmit={onSubmit(handleSubmit)}>
         <Grid gap="md" mb="md">
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <Text size="sm" fw={500} mb={6}>
+              Mode
+            </Text>
+            <TrackingModeControl fullWidth />
+            <Text size="xs" c="dimmed" mt={6}>
+              Vacation stops the reminder from asking what you are doing. Switch back to Active when you want those
+              questions again. This is saved immediately.
+            </Text>
+          </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
             <Select label="Frequency" data={frequencies} {...getInputProps("frequency")} />
           </Grid.Col>
@@ -241,14 +250,6 @@ export const Settings = () => {
                 <Checkbox value={ActiveDay.Saturday} label="Saturday" />
               </Stack>
             </Checkbox.Group>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
-            <Switch
-              label="Pause reminders"
-              description="Hides every popup until you turn this off."
-              color="red"
-              {...getInputProps("temporaryDisabled", { type: "checkbox" })}
-            />
           </Grid.Col>
           <Grid.Col span={12}>
             <Text size="sm" fw={500} mb={6}>

@@ -32,6 +32,16 @@
   color: white;
 }
 
+.mode,
+.modeCompact {
+  padding-top: 8px;
+}
+
+.modeCompact {
+  display: flex;
+  justify-content: center;
+}
+
 .version {
   color: var(--mantine-color-gray-5);
   font-size: 12px;

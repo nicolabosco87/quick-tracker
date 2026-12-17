@@ -1,5 +1,5 @@
 import { NavLink, Text } from "@mantine/core";
-import { IconListDetails, IconPencilPlus, IconSettings } from "@tabler/icons-react";
+import { IconFileExport, IconListDetails, IconPencilPlus, IconSettings } from "@tabler/icons-react";
 import { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { version } from "../../package.json";
@@ -57,6 +57,12 @@ export const Menu = () => {
           label="Add Track"
           icon={<IconPencilPlus size={20} stroke={1.6} />}
           onClick={() => navigate("/manual-track")}
+        />
+        <MenuLink
+          path="/export"
+          label="Export"
+          icon={<IconFileExport size={20} stroke={1.6} />}
+          onClick={() => navigate("/export")}
         />
         <MenuLink
           path="/settings"

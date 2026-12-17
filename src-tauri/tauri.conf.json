@@ -14,6 +14,9 @@
       "app": {
         "all": true
       },
+      "dialog": {
+        "save": true
+      },
       "fs": {
         "readFile": true,
         "writeFile": true,

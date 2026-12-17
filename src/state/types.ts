@@ -1,5 +1,11 @@
 export type Frequency = 1 | 15 | 30 | 60;
 
+export enum PopupSize {
+  Small = "Small",
+  Large = "Large",
+  Custom = "Custom",
+}
+
 export enum PopupPosition {
   TopLeft = "TopLeft",
   TopCenter = "TopCenter",
@@ -46,6 +52,9 @@ export type Settings = {
   maxSuggestions: number;
   ranges: Range[];
   popupPosition: PopupPosition;
+  popupSize: PopupSize;
+  popupWidth: number;
+  popupHeight: number;
   activeDays: ActiveDay[];
   temporaryDisabled: boolean;
 };

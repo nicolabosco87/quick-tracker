@@ -6,6 +6,7 @@ import {
   Group,
   NumberInput,
   Paper,
+  SegmentedControl,
   Select,
   Stack,
   Switch,
@@ -19,25 +20,58 @@ import dayjs from "dayjs";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
-import { DEFAULT_FREQUENCY, DEFAULT_MAX_SUGGESTIONS } from "../consts";
+import {
+  DEFAULT_FREQUENCY,
+  DEFAULT_MAX_SUGGESTIONS,
+  DEFAULT_POPUP_HEIGHT,
+  DEFAULT_POPUP_WIDTH,
+  POPUP_SIZE_PRESETS,
+  MAX_POPUP_HEIGHT,
+  MAX_POPUP_WIDTH,
+  MIN_POPUP_HEIGHT,
+  MIN_POPUP_WIDTH,
+} from "../consts";
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
 import { applyTimeInputValue, toTimeInputValue } from "../lib/date-input";
+import { popupSizeFromSettings, resolvePopupSize } from "../lib/popup-size";
 import { yupFormValidator } from "../lib/yup-form";
 import { updateSettings } from "../state/actions";
 import { state } from "../state/state";
-import { ActiveDay, Frequency, PopupPosition } from "../state/types";
+import { ActiveDay, Frequency, PopupPosition, PopupSize } from "../state/types";
 
 interface FormValues {
   frequency: string;
   maxSuggestions: number;
   ranges: { start: Date; end: Date }[];
   popupPosition: string;
+  popupSize: PopupSize;
+  popupWidth: number;
+  popupHeight: number;
   activeDays: string[];
   temporaryDisabled: boolean;
 }
 
 const schema = Yup.object({
   frequency: Yup.string().required(),
+  popupSize: Yup.string().oneOf([PopupSize.Small, PopupSize.Large, PopupSize.Custom]).required(),
+  popupWidth: Yup.number().when("popupSize", {
+    is: PopupSize.Custom,
+    then: (size) =>
+      size
+        .typeError("Width is required")
+        .required("Width is required")
+        .min(MIN_POPUP_WIDTH, `Width must be at least ${MIN_POPUP_WIDTH} pixels`)
+        .max(MAX_POPUP_WIDTH, `Width must be at most ${MAX_POPUP_WIDTH} pixels`),
+  }),
+  popupHeight: Yup.number().when("popupSize", {
+    is: PopupSize.Custom,
+    then: (size) =>
+      size
+        .typeError("Height is required")
+        .required("Height is required")
+        .min(MIN_POPUP_HEIGHT, `Height must be at least ${MIN_POPUP_HEIGHT} pixels`)
+        .max(MAX_POPUP_HEIGHT, `Height must be at most ${MAX_POPUP_HEIGHT} pixels`),
+  }),
   ranges: Yup.array().of(
     Yup.object({
       start: Yup.date().required("Start time is required"),
@@ -45,6 +79,15 @@ const schema = Yup.object({
     })
   ),
 });
+
+const popupSizes = [
+  { value: PopupSize.Small, label: "Small" },
+  { value: PopupSize.Large, label: "Large" },
+  { value: PopupSize.Custom, label: "Custom" },
+];
+
+const smallPopup = POPUP_SIZE_PRESETS[PopupSize.Small];
+const largePopup = POPUP_SIZE_PRESETS[PopupSize.Large];
 
 const popupPositions = [
   { value: PopupPosition.TopLeft, label: "Top left" },
@@ -73,12 +116,25 @@ export const Settings = () => {
       })),
       activeDays: settings.activeDays,
       popupPosition: settings?.popupPosition != null ? String(settings.popupPosition) : "",
+      popupSize: popupSizeFromSettings({
+        popupSize: settings?.popupSize,
+        popupWidth: settings?.popupWidth,
+        popupHeight: settings?.popupHeight,
+      }),
+      popupWidth: settings?.popupWidth ?? DEFAULT_POPUP_WIDTH,
+      popupHeight: settings?.popupHeight ?? DEFAULT_POPUP_HEIGHT,
       temporaryDisabled: settings.temporaryDisabled,
     },
     validate: yupFormValidator(schema),
   });
 
   const handleSubmit = (formValues: FormValues) => {
+    const popupDimensions = resolvePopupSize({
+      popupSize: formValues.popupSize,
+      popupWidth: Number(formValues.popupWidth),
+      popupHeight: Number(formValues.popupHeight),
+    });
+
     updateSettings({
       frequency: Number(formValues.frequency) as Frequency,
       maxSuggestions: Number(formValues.maxSuggestions),
@@ -88,6 +144,9 @@ export const Settings = () => {
       })),
       activeDays: formValues.activeDays as ActiveDay[],
       popupPosition: formValues.popupPosition as PopupPosition,
+      popupSize: formValues.popupSize,
+      popupWidth: popupDimensions.width,
+      popupHeight: popupDimensions.height,
       temporaryDisabled: formValues.temporaryDisabled,
     });
     notifications.show({
@@ -100,7 +159,9 @@ export const Settings = () => {
 
   return (
     <>
-      <SectionTitle subtitle="Choose when reminders appear and where the popup sits.">Settings</SectionTitle>
+      <SectionTitle subtitle="Choose when reminders appear, where the popup sits, and how large it is.">
+        Settings
+      </SectionTitle>
       <form onSubmit={onSubmit(handleSubmit)}>
         <Grid gap="md" mb="md">
           <Grid.Col span={{ base: 12, md: 6 }}>
@@ -188,6 +249,50 @@ export const Settings = () => {
               color="red"
               {...getInputProps("temporaryDisabled", { type: "checkbox" })}
             />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <Text size="sm" fw={500} mb={6}>
+              Reminder popup size
+            </Text>
+            <Paper withBorder p="md">
+              <SegmentedControl
+                fullWidth
+                data={popupSizes}
+                value={values.popupSize}
+                onChange={(size) => setFieldValue("popupSize", size as PopupSize)}
+              />
+              <Text size="xs" c="dimmed" mt="sm">
+                Small is {smallPopup.width} × {smallPopup.height}. Large is {largePopup.width} × {largePopup.height}.
+              </Text>
+              {values.popupSize === PopupSize.Custom ? (
+                <Grid mt="sm">
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <NumberInput
+                      label="Width"
+                      min={MIN_POPUP_WIDTH}
+                      max={MAX_POPUP_WIDTH}
+                      step={10}
+                      allowDecimal={false}
+                      allowNegative={false}
+                      suffix=" px"
+                      {...getInputProps("popupWidth")}
+                    />
+                  </Grid.Col>
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <NumberInput
+                      label="Height"
+                      min={MIN_POPUP_HEIGHT}
+                      max={MAX_POPUP_HEIGHT}
+                      step={10}
+                      allowDecimal={false}
+                      allowNegative={false}
+                      suffix=" px"
+                      {...getInputProps("popupHeight")}
+                    />
+                  </Grid.Col>
+                </Grid>
+              ) : null}
+            </Paper>
           </Grid.Col>
         </Grid>
 

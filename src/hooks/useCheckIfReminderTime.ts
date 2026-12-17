@@ -1,6 +1,7 @@
 import { PhysicalPosition, WebviewWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
 import { useSnapshot } from "valtio";
+import { resolvePopupSize } from "../lib/popup-size";
 import { isReminderTime } from "../lib/utils";
 import { state } from "../state/state";
 import { useGetPopupPosition } from "./useGetPopupPosition";
@@ -23,12 +24,13 @@ export const useCheckIfReminderTime = () => {
 
       if (isReminderTime(settings)) {
         const popupPosition = await getPopupPosition();
+        const popupSize = resolvePopupSize(settings);
 
         const popupWindow = new WebviewWindow("popup", {
           url: "index-popup.html",
           alwaysOnTop: true,
-          height: 400,
-          width: 300,
+          height: popupSize.height,
+          width: popupSize.width,
           focus: false,
           title: "Track",
           hiddenTitle: true,

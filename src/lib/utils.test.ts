@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PopupPosition, Settings } from "../state/types";
+import { PopupPosition, PopupSize, Settings } from "../state/types";
 import { calculateReminderMinutes } from "./utils";
 
 describe("Check schedules", () => {
@@ -15,6 +15,9 @@ describe("Check schedules", () => {
       ],
       activeDays: [],
       popupPosition: PopupPosition.TopLeft,
+      popupSize: PopupSize.Small,
+      popupWidth: 300,
+      popupHeight: 400,
       temporaryDisabled: false,
     };
 
@@ -45,6 +48,9 @@ describe("Check schedules", () => {
       ],
       activeDays: [],
       popupPosition: PopupPosition.TopLeft,
+      popupSize: PopupSize.Small,
+      popupWidth: 300,
+      popupHeight: 400,
       temporaryDisabled: false,
     };
 

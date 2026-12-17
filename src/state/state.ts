@@ -1,7 +1,15 @@
 import { BaseDirectory, readTextFile, writeTextFile } from "@tauri-apps/api/fs";
 import { proxy, subscribe } from "valtio";
 import { version } from "../../package.json";
-import { DEFAULT_FREQUENCY, DEFAULT_MAX_SUGGESTIONS, DEFAULT_POPUP_POSITION } from "../consts";
+import {
+  DEFAULT_FREQUENCY,
+  DEFAULT_MAX_SUGGESTIONS,
+  DEFAULT_POPUP_HEIGHT,
+  DEFAULT_POPUP_POSITION,
+  DEFAULT_POPUP_SIZE,
+  DEFAULT_POPUP_WIDTH,
+} from "../consts";
+import { popupSizeFromSettings } from "../lib/popup-size";
 import { ActiveDay, State } from "./types";
 
 export const STATE_STORAGE_KEY = "tracker";
@@ -19,6 +27,9 @@ export const initialState: State = {
       },
     ],
     popupPosition: DEFAULT_POPUP_POSITION,
+    popupSize: DEFAULT_POPUP_SIZE,
+    popupWidth: DEFAULT_POPUP_WIDTH,
+    popupHeight: DEFAULT_POPUP_HEIGHT,
     activeDays: [ActiveDay.Monday, ActiveDay.Tuesday, ActiveDay.Wednesday, ActiveDay.Thursday, ActiveDay.Friday],
     temporaryDisabled: false,
   },
@@ -41,8 +52,16 @@ export const loadFromDisk = async () => {
   try {
     const rawData = await readTextFile("qts.json", { dir: BaseDirectory.Home });
     const data = JSON.parse(rawData);
+    const mergedSettings = { ...initialState.settings, ...data.settings };
 
-    state.settings = { ...initialState.settings, ...data.settings };
+    state.settings = {
+      ...mergedSettings,
+      popupSize: popupSizeFromSettings({
+        popupSize: data.settings?.popupSize,
+        popupWidth: mergedSettings.popupWidth,
+        popupHeight: mergedSettings.popupHeight,
+      }),
+    };
     state.trackings = data.trackings ?? initialState.trackings;
     state.version = version; // Set last version
     loadedFromDisk = true;

@@ -2,6 +2,7 @@ import { Text, useMantineTheme } from "@mantine/core";
 import { useMemo } from "react";
 import { PieChart } from "react-minimal-pie-chart";
 import { useSnapshot } from "valtio";
+import { useTranslation } from "../../../hooks/useTranslation";
 import { calculateReminderMinutes, convertTime } from "../../../lib/utils";
 import { state } from "../../../state/state";
 import { IDayTracks } from "../Home";
@@ -13,6 +14,7 @@ interface ITrackGraphProps {
 
 export const TrackGraph = ({ dayTracks }: ITrackGraphProps) => {
   const { settings } = useSnapshot(state);
+  const { t } = useTranslation();
   const theme = useMantineTheme();
   const getGraphColor = useGetGraphColor();
 
@@ -38,19 +40,19 @@ export const TrackGraph = ({ dayTracks }: ITrackGraphProps) => {
 
     if (untrackedMinutes > 0) {
       graphData.push({
-        title: "Untracked",
+        title: t("history.untracked"),
         value: untrackedMinutes,
         color: theme.colors.gray[2],
       });
     }
 
     return graphData;
-  }, [dayTracks.tracks, getGraphColor, settings, theme.colors.gray]);
+  }, [dayTracks.tracks, getGraphColor, settings, t, theme.colors.gray]);
 
   if (data.length === 0) {
     return (
       <Text c="dimmed" size="sm">
-        No activity to chart for this day.
+        {t("history.emptyGraph")}
       </Text>
     );
   }

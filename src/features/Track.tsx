@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { TrackDescriptionSelect } from "../components/TrackDescriptionSelect";
+import { useTranslation } from "../hooks/useTranslation";
 import { useGetUniqueTrackDescriptions } from "../hooks/useGetUniqueTrackDescriptions";
 import { yupFormValidator } from "../lib/yup-form";
 import { state } from "../state/state";
@@ -31,6 +32,7 @@ export const Track = () => {
   } = useSnapshot(state);
 
   const uniqueTracksDescriptions = useGetUniqueTrackDescriptions();
+  const { t } = useTranslation();
 
   const minimizeAndReturn = async () => {
     const windows = getAll();
@@ -66,10 +68,10 @@ export const Track = () => {
     <Stack gap="md">
       <div>
         <Text fw={600} size="lg">
-          What are you doing?
+          {t("popup.title")}
         </Text>
         <Text size="sm" c="dimmed">
-          Pick a recent activity or type a new one.
+          {t("popup.subtitle")}
         </Text>
       </div>
 
@@ -90,9 +92,9 @@ export const Track = () => {
 
         <Group justify="space-between" mt="md">
           <Button variant="default" onClick={minimizeAndReturn}>
-            Skip
+            {t("popup.skip")}
           </Button>
-          <Button type="submit">Add track</Button>
+          <Button type="submit">{t("popup.add")}</Button>
         </Group>
       </form>
     </Stack>

@@ -16,12 +16,12 @@ const track = (overrides: Partial<ExportableTrack> & Pick<ExportableTrack, "id" 
 
 describe("export range", () => {
   it("requires both dates", () => {
-    expect(exportRangeError(null, "2026-12-17")).toBe("Choose a start and end date");
-    expect(exportRangeError("2026-12-01", null)).toBe("Choose a start and end date");
+    expect(exportRangeError(null, "2026-12-17")).toBe("missing");
+    expect(exportRangeError("2026-12-01", null)).toBe("missing");
   });
 
   it("rejects an end date before the start date", () => {
-    expect(exportRangeError("2026-12-17", "2026-12-01")).toBe("End date must be on or after the start date");
+    expect(exportRangeError("2026-12-17", "2026-12-01")).toBe("order");
   });
 
   it("accepts a single day and a forward range", () => {

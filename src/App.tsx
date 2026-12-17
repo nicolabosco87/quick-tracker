@@ -6,10 +6,10 @@ import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import { Box, LoadingOverlay, MantineProvider } from "@mantine/core";
-import { DatesProvider } from "@mantine/dates";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { HashRouter } from "react-router-dom";
+import { AppLocale } from "./components/AppLocale";
 import { PaddedContent } from "./components/PaddedContent";
 import { Track } from "./features/Track";
 import { useStateSync } from "./hooks/useStateSync";
@@ -26,7 +26,7 @@ function App({ isPopup }: AppProps) {
 
   return (
     <MantineProvider theme={theme}>
-      <DatesProvider settings={{ consistentWeeks: true }}>
+      <AppLocale>
         <ModalsProvider>
           <Notifications position="top-right" />
           <Box pos="relative" mih="100vh">
@@ -46,7 +46,7 @@ function App({ isPopup }: AppProps) {
             ) : null}
           </Box>
         </ModalsProvider>
-      </DatesProvider>
+      </AppLocale>
     </MantineProvider>
   );
 }

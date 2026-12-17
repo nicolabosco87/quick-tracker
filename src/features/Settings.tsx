@@ -16,6 +16,7 @@ import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
+import { useMemo } from "react";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
@@ -25,18 +26,21 @@ import {
   DEFAULT_MAX_SUGGESTIONS,
   DEFAULT_POPUP_HEIGHT,
   DEFAULT_POPUP_WIDTH,
-  POPUP_SIZE_PRESETS,
   MAX_POPUP_HEIGHT,
   MAX_POPUP_WIDTH,
   MIN_POPUP_HEIGHT,
   MIN_POPUP_WIDTH,
+  POPUP_SIZE_PRESETS,
 } from "../consts";
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
+import { useTranslation } from "../hooks/useTranslation";
 import { applyTimeInputValue, toTimeInputValue } from "../lib/date-input";
+import { MessageKey, Translate } from "../lib/i18n";
+import { isAppLanguage, LANGUAGE_OPTIONS, resolveLanguage } from "../lib/i18n/languages";
 import { popupSizeFromSettings, resolvePopupSize } from "../lib/popup-size";
 import { resolveTrackingMode } from "../lib/tracking-mode";
 import { yupFormValidator } from "../lib/yup-form";
-import { updateSettings } from "../state/actions";
+import { setAppLanguage, updateSettings } from "../state/actions";
 import { state } from "../state/state";
 import { ActiveDay, Frequency, PopupPosition, PopupSize } from "../state/types";
 
@@ -51,59 +55,81 @@ interface FormValues {
   activeDays: string[];
 }
 
-const schema = Yup.object({
-  frequency: Yup.string().required(),
-  popupSize: Yup.string().oneOf([PopupSize.Small, PopupSize.Large, PopupSize.Custom]).required(),
-  popupWidth: Yup.number().when("popupSize", {
-    is: PopupSize.Custom,
-    then: (size) =>
-      size
-        .typeError("Width is required")
-        .required("Width is required")
-        .min(MIN_POPUP_WIDTH, `Width must be at least ${MIN_POPUP_WIDTH} pixels`)
-        .max(MAX_POPUP_WIDTH, `Width must be at most ${MAX_POPUP_WIDTH} pixels`),
-  }),
-  popupHeight: Yup.number().when("popupSize", {
-    is: PopupSize.Custom,
-    then: (size) =>
-      size
-        .typeError("Height is required")
-        .required("Height is required")
-        .min(MIN_POPUP_HEIGHT, `Height must be at least ${MIN_POPUP_HEIGHT} pixels`)
-        .max(MAX_POPUP_HEIGHT, `Height must be at most ${MAX_POPUP_HEIGHT} pixels`),
-  }),
-  ranges: Yup.array().of(
-    Yup.object({
-      start: Yup.date().required("Start time is required"),
-      end: Yup.date().required("End time is required"),
-    })
-  ),
-});
+const ACTIVE_DAYS: { value: ActiveDay; label: MessageKey }[] = [
+  { value: ActiveDay.Sunday, label: "day.sunday" },
+  { value: ActiveDay.Monday, label: "day.monday" },
+  { value: ActiveDay.Tuesday, label: "day.tuesday" },
+  { value: ActiveDay.Wednesday, label: "day.wednesday" },
+  { value: ActiveDay.Thursday, label: "day.thursday" },
+  { value: ActiveDay.Friday, label: "day.friday" },
+  { value: ActiveDay.Saturday, label: "day.saturday" },
+];
 
-const popupSizes = [
-  { value: PopupSize.Small, label: "Small" },
-  { value: PopupSize.Large, label: "Large" },
-  { value: PopupSize.Custom, label: "Custom" },
+const POPUP_SIZES: { value: PopupSize; label: MessageKey }[] = [
+  { value: PopupSize.Small, label: "popupSize.small" },
+  { value: PopupSize.Large, label: "popupSize.large" },
+  { value: PopupSize.Custom, label: "popupSize.custom" },
+];
+
+const POPUP_POSITIONS: { value: PopupPosition; label: MessageKey }[] = [
+  { value: PopupPosition.TopLeft, label: "position.topLeft" },
+  { value: PopupPosition.TopCenter, label: "position.topCenter" },
+  { value: PopupPosition.TopRight, label: "position.topRight" },
+  { value: PopupPosition.MiddleLeft, label: "position.middleLeft" },
+  { value: PopupPosition.MiddleCenter, label: "position.middleCenter" },
+  { value: PopupPosition.MiddleRight, label: "position.middleRight" },
+  { value: PopupPosition.BottomLeft, label: "position.bottomLeft" },
+  { value: PopupPosition.BottomCenter, label: "position.bottomCenter" },
+  { value: PopupPosition.BottomRight, label: "position.bottomRight" },
 ];
 
 const smallPopup = POPUP_SIZE_PRESETS[PopupSize.Small];
 const largePopup = POPUP_SIZE_PRESETS[PopupSize.Large];
 
-const popupPositions = [
-  { value: PopupPosition.TopLeft, label: "Top left" },
-  { value: PopupPosition.TopCenter, label: "Top center" },
-  { value: PopupPosition.TopRight, label: "Top right" },
-  { value: PopupPosition.MiddleLeft, label: "Middle left" },
-  { value: PopupPosition.MiddleCenter, label: "Middle center" },
-  { value: PopupPosition.MiddleRight, label: "Middle right" },
-  { value: PopupPosition.BottomLeft, label: "Bottom left" },
-  { value: PopupPosition.BottomCenter, label: "Bottom center" },
-  { value: PopupPosition.BottomRight, label: "Bottom right" },
-];
+const createSettingsSchema = (t: Translate) => {
+  return Yup.object({
+    frequency: Yup.string().required(),
+    popupSize: Yup.string().oneOf([PopupSize.Small, PopupSize.Large, PopupSize.Custom]).required(),
+    popupWidth: Yup.number().when("popupSize", {
+      is: PopupSize.Custom,
+      then: (size) =>
+        size
+          .typeError(t("settings.widthRequired"))
+          .required(t("settings.widthRequired"))
+          .min(MIN_POPUP_WIDTH, t("settings.widthMin", { min: MIN_POPUP_WIDTH }))
+          .max(MAX_POPUP_WIDTH, t("settings.widthMax", { max: MAX_POPUP_WIDTH })),
+    }),
+    popupHeight: Yup.number().when("popupSize", {
+      is: PopupSize.Custom,
+      then: (size) =>
+        size
+          .typeError(t("settings.heightRequired"))
+          .required(t("settings.heightRequired"))
+          .min(MIN_POPUP_HEIGHT, t("settings.heightMin", { min: MIN_POPUP_HEIGHT }))
+          .max(MAX_POPUP_HEIGHT, t("settings.heightMax", { max: MAX_POPUP_HEIGHT })),
+    }),
+    ranges: Yup.array().of(
+      Yup.object({
+        start: Yup.date().required(t("settings.startRequired")),
+        end: Yup.date().required(t("settings.endRequired")),
+      })
+    ),
+  });
+};
+
+const labeledOptions = (t: Translate, options: { value: string; label: MessageKey }[]) => {
+  return options.map((option) => ({
+    value: option.value,
+    label: t(option.label),
+  }));
+};
 
 export const Settings = () => {
   const { settings } = useSnapshot(state);
+  const { language, t } = useTranslation();
   const frequencies = useFrequenciesOptions();
+  const popupSizes = useMemo(() => labeledOptions(t, POPUP_SIZES), [t]);
+  const popupPositions = useMemo(() => labeledOptions(t, POPUP_POSITIONS), [t]);
 
   const { insertListItem, getInputProps, removeListItem, values, onSubmit, setFieldValue } = useForm<FormValues>({
     mode: "controlled",
@@ -124,7 +150,7 @@ export const Settings = () => {
       popupWidth: settings?.popupWidth ?? DEFAULT_POPUP_WIDTH,
       popupHeight: settings?.popupHeight ?? DEFAULT_POPUP_HEIGHT,
     },
-    validate: yupFormValidator(schema),
+    validate: (formValues) => yupFormValidator(createSettingsSchema(t))(formValues),
   });
 
   const handleSubmit = (formValues: FormValues) => {
@@ -147,10 +173,11 @@ export const Settings = () => {
       popupWidth: popupDimensions.width,
       popupHeight: popupDimensions.height,
       mode: resolveTrackingMode(state.settings),
+      language: resolveLanguage(language),
     });
     notifications.show({
       autoClose: 5000,
-      message: "Settings updated",
+      message: t("settings.saved"),
       color: "teal",
       icon: <IconCheck size={18} />,
     });
@@ -158,40 +185,53 @@ export const Settings = () => {
 
   return (
     <>
-      <SectionTitle subtitle="Choose when reminders appear, where the popup sits, and how large it is.">
-        Settings
-      </SectionTitle>
+      <SectionTitle subtitle={t("settings.subtitle")}>{t("settings.title")}</SectionTitle>
       <form onSubmit={onSubmit(handleSubmit)}>
         <Grid gap="md" mb="md">
           <Grid.Col span={{ base: 12, md: 6 }}>
+            <Select
+              label={t("settings.language")}
+              data={LANGUAGE_OPTIONS}
+              value={language}
+              allowDeselect={false}
+              onChange={(value) => {
+                if (isAppLanguage(value)) {
+                  setAppLanguage(value);
+                }
+              }}
+            />
+            <Text size="xs" c="dimmed" mt={6}>
+              {t("settings.languageHelp")}
+            </Text>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <Text size="sm" fw={500} mb={6}>
-              Mode
+              {t("settings.mode")}
             </Text>
             <TrackingModeControl fullWidth />
             <Text size="xs" c="dimmed" mt={6}>
-              Vacation stops the reminder from asking what you are doing. Switch back to Active when you want those
-              questions again. This is saved immediately.
+              {t("settings.modeHelp")}
             </Text>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <Select label="Frequency" data={frequencies} {...getInputProps("frequency")} />
+            <Select label={t("settings.frequency")} data={frequencies} {...getInputProps("frequency")} />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <NumberInput label="Maximum suggestions" {...getInputProps("maxSuggestions")} min={1} />
+            <NumberInput label={t("settings.maxSuggestions")} {...getInputProps("maxSuggestions")} min={1} />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <Select label="Popup position" data={popupPositions} {...getInputProps("popupPosition")} />
+            <Select label={t("settings.popupPosition")} data={popupPositions} {...getInputProps("popupPosition")} />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
             <Text size="sm" fw={500} mb={6}>
-              Active hours
+              {t("settings.activeHours")}
             </Text>
             <Paper withBorder p="md">
               <Stack gap="xs">
                 {values.ranges.map((item, index) => (
                   <Group key={`${item.start.toISOString()}-${index}`} wrap="nowrap" align="center">
                     <TimeInput
-                      aria-label="Range start"
+                      aria-label={t("settings.rangeStart")}
                       value={toTimeInputValue(item.start)}
                       onChange={(event) => {
                         const next = event.currentTarget.value;
@@ -202,7 +242,7 @@ export const Settings = () => {
                       }}
                     />
                     <TimeInput
-                      aria-label="Range end"
+                      aria-label={t("settings.rangeEnd")}
                       value={toTimeInputValue(item.end)}
                       onChange={(event) => {
                         const next = event.currentTarget.value;
@@ -215,7 +255,7 @@ export const Settings = () => {
                     <ActionIcon
                       color="red"
                       variant="subtle"
-                      aria-label="Remove range"
+                      aria-label={t("settings.removeRange")}
                       onClick={() => removeListItem("ranges", index)}
                     >
                       <IconTrash size={16} />
@@ -233,27 +273,23 @@ export const Settings = () => {
                     })
                   }
                 >
-                  Add range
+                  {t("settings.addRange")}
                 </Button>
               </Stack>
             </Paper>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <Checkbox.Group label="Active days" {...getInputProps("activeDays")}>
+            <Checkbox.Group label={t("settings.activeDays")} {...getInputProps("activeDays")}>
               <Stack gap={6} mt="xs">
-                <Checkbox value={ActiveDay.Sunday} label="Sunday" />
-                <Checkbox value={ActiveDay.Monday} label="Monday" />
-                <Checkbox value={ActiveDay.Tuesday} label="Tuesday" />
-                <Checkbox value={ActiveDay.Wednesday} label="Wednesday" />
-                <Checkbox value={ActiveDay.Thursday} label="Thursday" />
-                <Checkbox value={ActiveDay.Friday} label="Friday" />
-                <Checkbox value={ActiveDay.Saturday} label="Saturday" />
+                {ACTIVE_DAYS.map((day) => (
+                  <Checkbox key={day.value} value={day.value} label={t(day.label)} />
+                ))}
               </Stack>
             </Checkbox.Group>
           </Grid.Col>
           <Grid.Col span={12}>
             <Text size="sm" fw={500} mb={6}>
-              Reminder popup size
+              {t("settings.popupSize")}
             </Text>
             <Paper withBorder p="md">
               <SegmentedControl
@@ -263,13 +299,18 @@ export const Settings = () => {
                 onChange={(size) => setFieldValue("popupSize", size as PopupSize)}
               />
               <Text size="xs" c="dimmed" mt="sm">
-                Small is {smallPopup.width} × {smallPopup.height}. Large is {largePopup.width} × {largePopup.height}.
+                {t("settings.popupSizeHint", {
+                  smallWidth: smallPopup.width,
+                  smallHeight: smallPopup.height,
+                  largeWidth: largePopup.width,
+                  largeHeight: largePopup.height,
+                })}
               </Text>
               {values.popupSize === PopupSize.Custom ? (
                 <Grid mt="sm">
                   <Grid.Col span={{ base: 12, sm: 6 }}>
                     <NumberInput
-                      label="Width"
+                      label={t("settings.width")}
                       min={MIN_POPUP_WIDTH}
                       max={MAX_POPUP_WIDTH}
                       step={10}
@@ -281,7 +322,7 @@ export const Settings = () => {
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
                     <NumberInput
-                      label="Height"
+                      label={t("settings.height")}
                       min={MIN_POPUP_HEIGHT}
                       max={MAX_POPUP_HEIGHT}
                       step={10}
@@ -298,7 +339,7 @@ export const Settings = () => {
         </Grid>
 
         <Group justify="flex-end">
-          <Button type="submit">Save settings</Button>
+          <Button type="submit">{t("settings.save")}</Button>
         </Group>
       </form>
     </>

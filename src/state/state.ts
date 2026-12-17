@@ -9,6 +9,7 @@ import {
   DEFAULT_POPUP_SIZE,
   DEFAULT_POPUP_WIDTH,
 } from "../consts";
+import { DEFAULT_LANGUAGE } from "../lib/i18n/languages";
 import { mergeTrackingSettings } from "../lib/tracking-mode";
 import { ActiveDay, State, TrackingMode } from "./types";
 
@@ -32,6 +33,7 @@ export const initialState: State = {
     popupHeight: DEFAULT_POPUP_HEIGHT,
     activeDays: [ActiveDay.Monday, ActiveDay.Tuesday, ActiveDay.Wednesday, ActiveDay.Thursday, ActiveDay.Friday],
     mode: TrackingMode.Active,
+    language: DEFAULT_LANGUAGE,
   },
 };
 

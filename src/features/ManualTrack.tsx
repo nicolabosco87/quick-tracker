@@ -8,6 +8,7 @@ import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
 import { TrackDescriptionSelect } from "../components/TrackDescriptionSelect";
+import { useTranslation } from "../hooks/useTranslation";
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
 import { applyDateInputValue, applyTimeInputValue, toDateInputValue, toTimeInputValue } from "../lib/date-input";
 import { yupFormValidator } from "../lib/yup-form";
@@ -34,6 +35,7 @@ export const ManualTrack = () => {
     settings: { frequency },
   } = useSnapshot(state);
   const frequenciesOptions = useFrequenciesOptions();
+  const { t } = useTranslation();
 
   const form = useForm<IFormValues>({
     mode: "controlled",
@@ -55,7 +57,7 @@ export const ManualTrack = () => {
 
     notifications.show({
       autoClose: 5000,
-      message: "Tracking added",
+      message: t("manual.added"),
       color: "teal",
       icon: <IconCheck size={18} />,
     });
@@ -65,7 +67,7 @@ export const ManualTrack = () => {
 
   return (
     <>
-      <SectionTitle subtitle="Log something you forgot to capture from the reminder.">Add track</SectionTitle>
+      <SectionTitle subtitle={t("manual.subtitle")}>{t("manual.title")}</SectionTitle>
 
       <form onSubmit={form.onSubmit(onSubmit)}>
         <Grid gap="md">
@@ -75,14 +77,14 @@ export const ManualTrack = () => {
           <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
             <Select
               data={frequenciesOptions}
-              label="Duration"
-              placeholder="How long?"
+              label={t("track.duration")}
+              placeholder={t("track.durationPlaceholder")}
               {...form.getInputProps("duration")}
             />
           </Grid.Col>
           <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
             <DatePickerInput
-              label="Date"
+              label={t("track.date")}
               value={toDateInputValue(form.values.startDate)}
               onChange={(value) => {
                 if (value) {
@@ -94,7 +96,7 @@ export const ManualTrack = () => {
           </Grid.Col>
           <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
             <TimeInput
-              label="Time"
+              label={t("track.time")}
               value={toTimeInputValue(form.values.startTime)}
               onChange={(event) => {
                 const next = event.currentTarget.value;
@@ -108,7 +110,7 @@ export const ManualTrack = () => {
           </Grid.Col>
           <Grid.Col span={12}>
             <Group justify="flex-end">
-              <Button type="submit">Add track</Button>
+              <Button type="submit">{t("manual.submit")}</Button>
             </Group>
           </Grid.Col>
         </Grid>

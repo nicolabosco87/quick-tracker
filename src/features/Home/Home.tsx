@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { useSnapshot } from "valtio";
 import { SectionTitle } from "../../components/SectionTitle";
+import { useTranslation } from "../../hooks/useTranslation";
 import { localeDate } from "../../lib/i18n";
 import { state } from "../../state/state";
 import { Track } from "../../state/types";
@@ -19,6 +20,7 @@ export interface IDayTracks {
 export const Home = () => {
   const [selectedDay, setSelectedDay] = useState<Date | null>(new Date());
   const { trackings } = useSnapshot(state);
+  const { language, t } = useTranslation();
 
   const groupedTrackings = useMemo(() => {
     const grouped = new Map<string, IDayTracks>();
@@ -49,22 +51,40 @@ export const Home = () => {
 
   return (
     <>
-      <SectionTitle subtitle="Review what you logged, one day at a time.">Track history</SectionTitle>
+      <SectionTitle subtitle={t("history.subtitle")}>{t("history.title")}</SectionTitle>
 
       <Flex gap="md" align="stretch" direction={{ base: "column", md: "row" }}>
         <Paper withBorder shadow="xs" p="md" w={{ base: "100%", md: 340 }}>
           <Group justify="space-between" wrap="nowrap" mb="sm">
-            <ActionIcon variant="subtle" color="gray" size="lg" onClick={setPreviousDay} aria-label="Previous day">
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="lg"
+              onClick={setPreviousDay}
+              aria-label={t("history.previousDay")}
+            >
               <IconChevronLeft size={18} />
             </ActionIcon>
             <Text fw={600} ta="center" style={{ flex: 1 }}>
-              {selectedDay ? localeDate(selectedDay) : ""}
+              {selectedDay ? localeDate(selectedDay, language) : ""}
             </Text>
             <Group gap={4} wrap="nowrap">
-              <ActionIcon variant="subtle" color="teal" size="lg" onClick={setToday} aria-label="Today">
+              <ActionIcon
+                variant="subtle"
+                color="teal"
+                size="lg"
+                onClick={setToday}
+                aria-label={t("history.today")}
+              >
                 <IconCalendarEvent size={18} />
               </ActionIcon>
-              <ActionIcon variant="subtle" color="gray" size="lg" onClick={setNextDay} aria-label="Next day">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                onClick={setNextDay}
+                aria-label={t("history.nextDay")}
+              >
                 <IconChevronRight size={18} />
               </ActionIcon>
             </Group>
@@ -94,10 +114,10 @@ export const Home = () => {
           <Tabs defaultValue="graph" variant="outline">
             <Tabs.List>
               <Tabs.Tab value="graph" leftSection={<IconChartPie3 size={16} />}>
-                Graph
+                {t("history.graph")}
               </Tabs.Tab>
               <Tabs.Tab value="table" leftSection={<IconTable size={16} />}>
-                Table
+                {t("history.table")}
               </Tabs.Tab>
             </Tabs.List>
 

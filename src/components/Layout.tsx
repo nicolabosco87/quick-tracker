@@ -4,6 +4,7 @@ import { appWindow } from "@tauri-apps/api/window";
 import { ReactNode } from "react";
 import { useSnapshot } from "valtio";
 import { useIsDevice } from "../hooks/mediaHooks";
+import { useTranslation } from "../hooks/useTranslation";
 import { resolveTrackingMode } from "../lib/tracking-mode";
 import { state } from "../state/state";
 import { TrackingMode } from "../state/types";
@@ -16,6 +17,7 @@ type TLayoutProps = {
 
 export const Layout = ({ children }: TLayoutProps) => {
   const isDevice = useIsDevice();
+  const { t } = useTranslation();
   const { settings } = useSnapshot(state);
 
   return (
@@ -34,7 +36,7 @@ export const Layout = ({ children }: TLayoutProps) => {
           <button
             type="button"
             className={classes.windowButton}
-            aria-label="Maximize"
+            aria-label={t("window.maximize")}
             onClick={() => appWindow.toggleMaximize()}
           >
             <IconSquare size={14} stroke={1.75} />
@@ -42,7 +44,7 @@ export const Layout = ({ children }: TLayoutProps) => {
           <button
             type="button"
             className={`${classes.windowButton} ${classes.windowButtonClose}`}
-            aria-label="Close"
+            aria-label={t("window.close")}
             onClick={() => appWindow.hide()}
           >
             <IconX size={16} stroke={1.75} />
@@ -56,8 +58,8 @@ export const Layout = ({ children }: TLayoutProps) => {
 
       <AppShell.Main className={classes.main}>
         {resolveTrackingMode(settings) === TrackingMode.Vacation ? (
-          <Alert mb="md" color="orange" variant="light" icon={<IconBeach size={18} />} title="Vacation mode">
-            The reminder will not ask what you are doing until you switch back to Active.
+          <Alert mb="md" color="orange" variant="light" icon={<IconBeach size={18} />} title={t("vacation.title")}>
+            {t("vacation.body")}
           </Alert>
         ) : null}
         {children}

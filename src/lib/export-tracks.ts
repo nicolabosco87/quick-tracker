@@ -37,17 +37,20 @@ const CSV_HEADERS: (keyof ExportedTrackRow)[] = [
 /** Spreadsheet apps run cells that start with these characters as formulas. */
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
+/** Why a date range cannot be exported. The interface turns these codes into sentences. */
+export type ExportRangeError = "missing" | "order";
+
 /**
  * Validates an inclusive local date range. `from` and `to` are `YYYY-MM-DD`.
- * Returns an error message, or null when the range can be exported.
+ * Returns an error code, or null when the range can be exported.
  */
-export const exportRangeError = (from: string | null, to: string | null): string | null => {
+export const exportRangeError = (from: string | null, to: string | null): ExportRangeError | null => {
   if (!from || !to) {
-    return "Choose a start and end date";
+    return "missing";
   }
 
   if (!dayjs(from).isValid() || !dayjs(to).isValid() || dayjs(to).isBefore(dayjs(from), "day")) {
-    return "End date must be on or after the start date";
+    return "order";
   }
 
   return null;

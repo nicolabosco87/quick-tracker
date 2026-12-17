@@ -19,6 +19,7 @@ describe("Check schedules", () => {
       popupWidth: 300,
       popupHeight: 400,
       mode: TrackingMode.Active,
+      language: "en",
     };
 
     const minutes = calculateReminderMinutes(settings);
@@ -52,6 +53,7 @@ describe("Check schedules", () => {
       popupWidth: 300,
       popupHeight: 400,
       mode: TrackingMode.Active,
+      language: "en",
     };
 
     const minutes = calculateReminderMinutes(settings);
@@ -80,6 +82,7 @@ const reminderSettings = (overrides: Partial<Settings> = {}): Settings => {
     popupWidth: 300,
     popupHeight: 400,
     mode: TrackingMode.Active,
+    language: "en",
     ...overrides,
   };
 };

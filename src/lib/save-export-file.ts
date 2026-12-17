@@ -33,7 +33,8 @@ const downloadInBrowser = (filename: string, contents: string, mimeType: string)
 export const saveExportFile = async (
   filename: string,
   contents: string,
-  format: ExportFormat
+  format: ExportFormat,
+  dialogTitle: string
 ): Promise<SaveExportResult> => {
   if (!isTauriRuntime()) {
     downloadInBrowser(filename, contents, MIME_TYPE[format]);
@@ -42,7 +43,7 @@ export const saveExportFile = async (
 
   try {
     const path = await save({
-      title: "Export tracks",
+      title: dialogTitle,
       defaultPath: filename,
       filters: [
         {

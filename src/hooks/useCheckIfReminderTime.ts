@@ -1,6 +1,8 @@
 import { PhysicalPosition, WebviewWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
 import { useSnapshot } from "valtio";
+import { translate } from "../lib/i18n";
+import { resolveLanguage } from "../lib/i18n/languages";
 import { resolvePopupSize } from "../lib/popup-size";
 import { isReminderTime } from "../lib/utils";
 import { state } from "../state/state";
@@ -32,7 +34,7 @@ export const useCheckIfReminderTime = () => {
           height: popupSize.height,
           width: popupSize.width,
           focus: false,
-          title: "Track",
+          title: translate(resolveLanguage(settings.language), "popup.windowTitle"),
           hiddenTitle: true,
           decorations: false,
           skipTaskbar: false,

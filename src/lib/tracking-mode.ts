@@ -1,4 +1,5 @@
 import { Settings, TrackingMode } from "../state/types";
+import { resolveLanguage } from "./i18n/languages";
 import { popupSizeFromSettings } from "./popup-size";
 
 /** Settings read from disk, including the older pause flag. */
@@ -52,6 +53,7 @@ export const mergeTrackingSettings = (defaults: Settings, saved: SavedSettings |
 
   return {
     ...merged,
+    language: resolveLanguage(merged.language),
     popupSize: popupSizeFromSettings({
       popupSize: saved?.popupSize,
       popupWidth: merged.popupWidth,

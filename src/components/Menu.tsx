@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { version } from "../../package.json";
 import { useIsDevice } from "../hooks/mediaHooks";
+import { useTranslation } from "../hooks/useTranslation";
 import classes from "./menu.module.css";
 import { TrackingModeControl } from "./TrackingModeControl";
 
@@ -42,31 +43,32 @@ const MenuLink = ({ path, label, icon, onClick }: MenuLinkProps) => {
 export const Menu = () => {
   const navigate = useNavigate();
   const isDevice = useIsDevice();
+  const { t } = useTranslation();
 
   return (
     <nav className={classes.nav}>
       <div className={classes.links}>
         <MenuLink
           path="/"
-          label="Track History"
+          label={t("nav.history")}
           icon={<IconListDetails size={20} stroke={1.6} />}
           onClick={() => navigate("/")}
         />
         <MenuLink
           path="/manual-track"
-          label="Add Track"
+          label={t("nav.addTrack")}
           icon={<IconPencilPlus size={20} stroke={1.6} />}
           onClick={() => navigate("/manual-track")}
         />
         <MenuLink
           path="/export"
-          label="Export"
+          label={t("nav.export")}
           icon={<IconFileExport size={20} stroke={1.6} />}
           onClick={() => navigate("/export")}
         />
         <MenuLink
           path="/settings"
-          label="Settings"
+          label={t("nav.settings")}
           icon={<IconSettings size={20} stroke={1.6} />}
           onClick={() => navigate("/settings")}
         />
@@ -74,12 +76,12 @@ export const Menu = () => {
       <div className={isDevice ? classes.modeCompact : classes.mode}>
         {isDevice ? null : (
           <Text size="xs" c="gray.5" mb={6}>
-            Mode
+            {t("nav.mode")}
           </Text>
         )}
         <TrackingModeControl compact={isDevice} fullWidth size="xs" />
       </div>
-      {!isDevice ? <div className={classes.version}>Quick Tracker v{version}</div> : null}
+      {!isDevice ? <div className={classes.version}>{t("app.version", { version })}</div> : null}
     </nav>
   );
 };

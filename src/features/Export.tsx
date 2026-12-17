@@ -7,7 +7,9 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { useSnapshot } from "valtio";
 import { SectionTitle } from "../components/SectionTitle";
-import { buildExport, exportRangeError, ExportFormat, tracksInDateRange } from "../lib/export-tracks";
+import { useTranslation } from "../hooks/useTranslation";
+import { MessageKey, Translate } from "../lib/i18n";
+import { buildExport, exportRangeError, ExportFormat, ExportRangeError, tracksInDateRange } from "../lib/export-tracks";
 import { saveExportFile } from "../lib/save-export-file";
 import { state } from "../state/state";
 
@@ -21,7 +23,21 @@ const FORMAT_OPTIONS: { value: ExportFormat; label: string }[] = [
   { value: "json", label: "JSON" },
 ];
 
-const trackCountLabel = (count: number): string => (count === 1 ? "1 track" : `${count} tracks`);
+const rangeMessageKey = (code: ExportRangeError): MessageKey => {
+  return code === "missing" ? "export.error.missing" : "export.error.order";
+};
+
+const trackCountLabel = (t: Translate, count: number): string => {
+  return count === 1 ? t("export.trackCount.one") : t("export.trackCount.other", { count });
+};
+
+const savedMessage = (t: Translate, count: number, location: string | null): string => {
+  if (location) {
+    return count === 1 ? t("export.savedTo.one", { location }) : t("export.savedTo.other", { count, location });
+  }
+
+  return count === 1 ? t("export.saved.one") : t("export.saved.other", { count });
+};
 
 const currentMonthRange = (): [string, string] => {
   const today = dayjs();
@@ -30,6 +46,7 @@ const currentMonthRange = (): [string, string] => {
 
 export const Export = () => {
   const { trackings } = useSnapshot(state);
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const form = useForm<ExportFormValues>({
     mode: "controlled",
@@ -39,12 +56,13 @@ export const Export = () => {
     },
     validate: (values) => {
       const rangeError = exportRangeError(values.range[0], values.range[1]);
-      return rangeError ? { range: rangeError } : {};
+      return rangeError ? { range: t(rangeMessageKey(rangeError)) } : {};
     },
   });
 
   const [from, to] = form.values.range;
   const rangeError = exportRangeError(from, to);
+  const rangeMessage = rangeError ? t(rangeMessageKey(rangeError)) : null;
   const matchingCount = rangeError == null && from && to ? tracksInDateRange(trackings, from, to).length : null;
 
   const handleSubmit = async (values: ExportFormValues) => {
@@ -57,7 +75,12 @@ export const Export = () => {
 
     setSaving(true);
     try {
-      const result = await saveExportFile(exported.filename, exported.contents, values.format);
+      const result = await saveExportFile(
+        exported.filename,
+        exported.contents,
+        values.format,
+        t("export.dialogTitle")
+      );
       if (result.status === "cancelled") {
         return;
       }
@@ -65,16 +88,14 @@ export const Export = () => {
       const savedToFile = result.location !== exported.filename;
       notifications.show({
         autoClose: 5000,
-        message: savedToFile
-          ? `Exported ${trackCountLabel(exported.count)} to ${result.location}`
-          : `Exported ${trackCountLabel(exported.count)}`,
+        message: savedMessage(t, exported.count, savedToFile ? result.location : null),
         color: "teal",
         icon: <IconCheck size={18} />,
       });
     } catch {
       notifications.show({
         autoClose: 5000,
-        message: "Could not export tracks",
+        message: t("export.failed"),
         color: "red",
       });
     } finally {
@@ -84,23 +105,23 @@ export const Export = () => {
 
   return (
     <>
-      <SectionTitle subtitle="Save the tracks in a date range as a CSV or JSON file.">Export</SectionTitle>
+      <SectionTitle subtitle={t("export.subtitle")}>{t("export.title")}</SectionTitle>
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md" maw={560}>
           <DatePickerInput
             type="range"
-            label="Date range"
-            placeholder="Start and end date"
+            label={t("export.dateRange")}
+            placeholder={t("export.dateRangePlaceholder")}
             valueFormat="DD MMM YYYY"
             allowSingleDateInRange
             clearable
             value={form.values.range}
             onChange={(range) => form.setFieldValue("range", range)}
-            error={form.errors.range}
+            error={rangeMessage ?? undefined}
           />
           <div>
             <Text size="sm" fw={500} mb={6}>
-              File format
+              {t("export.format")}
             </Text>
             <SegmentedControl
               data={FORMAT_OPTIONS}
@@ -114,12 +135,12 @@ export const Export = () => {
           </div>
           {matchingCount == null ? null : (
             <Text size="sm" c="dimmed">
-              {trackCountLabel(matchingCount)} in this range.
+              {t("export.inRange", { label: trackCountLabel(t, matchingCount) })}
             </Text>
           )}
           <Group justify="flex-end">
             <Button type="submit" loading={saving} leftSection={<IconDownload size={16} />}>
-              Export
+              {t("export.submit")}
             </Button>
           </Group>
         </Stack>

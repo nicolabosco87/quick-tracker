@@ -1,4 +1,5 @@
 import { Table, Text } from "@mantine/core";
+import { useTranslation } from "../../../hooks/useTranslation";
 import { IDayTracks } from "../Home";
 import { TrackRow } from "./TrackRow";
 
@@ -7,10 +8,12 @@ type TTrackTableProps = {
 };
 
 export const TrackTable = ({ dayTracks }: TTrackTableProps) => {
+  const { t } = useTranslation();
+
   if (dayTracks.tracks.length === 0) {
     return (
       <Text c="dimmed" size="sm">
-        Nothing tracked on this day.
+        {t("history.emptyTable")}
       </Text>
     );
   }
@@ -19,9 +22,9 @@ export const TrackTable = ({ dayTracks }: TTrackTableProps) => {
     <Table highlightOnHover verticalSpacing="sm">
       <Table.Thead>
         <Table.Tr>
-          <Table.Th>Time</Table.Th>
-          <Table.Th>Description</Table.Th>
-          <Table.Th>Duration</Table.Th>
+          <Table.Th>{t("table.time")}</Table.Th>
+          <Table.Th>{t("table.description")}</Table.Th>
+          <Table.Th>{t("table.duration")}</Table.Th>
           <Table.Th />
         </Table.Tr>
       </Table.Thead>

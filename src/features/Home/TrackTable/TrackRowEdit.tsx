@@ -5,6 +5,7 @@ import { IconArrowBackUp, IconDeviceFloppy } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import * as Yup from "yup";
 import { TrackDescriptionSelect } from "../../../components/TrackDescriptionSelect";
+import { useTranslation } from "../../../hooks/useTranslation";
 import { useFrequenciesOptions } from "../../../hooks/useFrequenciesOptions";
 import { applyDateInputValue, applyTimeInputValue, toDateInputValue, toTimeInputValue } from "../../../lib/date-input";
 import { yupFormValidator } from "../../../lib/yup-form";
@@ -32,6 +33,7 @@ const schema = Yup.object({
 
 export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
   const frequenciesOptions = useFrequenciesOptions();
+  const { t } = useTranslation();
 
   const { getInputProps, values, validate, setFieldValue } = useForm<IFormValues>({
     mode: "controlled",
@@ -66,7 +68,7 @@ export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
       <Table.Td>
         <Stack gap={6}>
           <DatePickerInput
-            aria-label="Date"
+            aria-label={t("track.date")}
             value={toDateInputValue(values.startDate)}
             onChange={(value) => {
               if (value) {
@@ -76,7 +78,7 @@ export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
             error={getInputProps("startDate").error}
           />
           <TimeInput
-            aria-label="Time"
+            aria-label={t("track.time")}
             value={toTimeInputValue(values.startTime)}
             onChange={(event) => {
               const next = event.currentTarget.value;
@@ -95,17 +97,17 @@ export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
       <Table.Td>
         <Select
           data={frequenciesOptions}
-          aria-label="Duration"
-          placeholder="Duration"
+          aria-label={t("track.duration")}
+          placeholder={t("track.duration")}
           {...getInputProps("duration")}
         />
       </Table.Td>
       <Table.Td>
         <Group justify="flex-end" gap={6} wrap="nowrap">
-          <ActionIcon onClick={onComplete} variant="default" aria-label="Cancel edit">
+          <ActionIcon onClick={onComplete} variant="default" aria-label={t("track.cancelEdit")}>
             <IconArrowBackUp size={16} />
           </ActionIcon>
-          <ActionIcon variant="filled" color="teal" onClick={handleSubmit} aria-label="Save track">
+          <ActionIcon variant="filled" color="teal" onClick={handleSubmit} aria-label={t("track.save")}>
             <IconDeviceFloppy size={16} />
           </ActionIcon>
         </Group>

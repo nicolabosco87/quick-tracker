@@ -1,5 +1,10 @@
 export type Frequency = 1 | 15 | 30 | 60;
 
+/** Languages the interface can show. English is the default. */
+export const APP_LANGUAGES = ["en", "it", "fr", "es", "de"] as const;
+
+export type AppLanguage = (typeof APP_LANGUAGES)[number];
+
 export enum PopupSize {
   Small = "Small",
   Large = "Large",
@@ -63,4 +68,5 @@ export type Settings = {
   popupHeight: number;
   activeDays: ActiveDay[];
   mode: TrackingMode;
+  language: AppLanguage;
 };

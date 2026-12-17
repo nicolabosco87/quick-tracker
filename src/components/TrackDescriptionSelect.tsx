@@ -1,6 +1,7 @@
 import { Combobox, InputBase, useCombobox } from "@mantine/core";
 import { FocusEventHandler, ReactNode, useMemo, useState } from "react";
 import { useGetUniqueTrackDescriptions } from "../hooks/useGetUniqueTrackDescriptions";
+import { useTranslation } from "../hooks/useTranslation";
 
 type TrackDescriptionSelectProps = {
   value?: string;
@@ -16,11 +17,14 @@ export const TrackDescriptionSelect = ({
   value,
   onChange,
   error,
-  label = "Track description",
-  placeholder = "What are you working on?",
+  label,
+  placeholder,
   onFocus,
   onBlur,
 }: TrackDescriptionSelectProps) => {
+  const { t } = useTranslation();
+  const resolvedLabel = label ?? t("track.description");
+  const resolvedPlaceholder = placeholder ?? t("track.placeholder");
   const uniqueTracksDescriptions = useGetUniqueTrackDescriptions();
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),
@@ -66,9 +70,9 @@ export const TrackDescriptionSelect = ({
     >
       <Combobox.Target>
         <InputBase
-          label={label || undefined}
-          aria-label={label || "Track description"}
-          placeholder={placeholder}
+          label={resolvedLabel || undefined}
+          aria-label={label || t("track.description")}
+          placeholder={resolvedPlaceholder}
           error={error}
           rightSection={<Combobox.Chevron />}
           rightSectionPointerEvents="none"
@@ -99,10 +103,10 @@ export const TrackDescriptionSelect = ({
             </Combobox.Option>
           ))}
           {!exactOptionMatch && search.trim().length > 0 ? (
-            <Combobox.Option value="$create">+ Create {search.trim()}</Combobox.Option>
+            <Combobox.Option value="$create">{t("track.create", { value: search.trim() })}</Combobox.Option>
           ) : null}
           {filteredOptions.length === 0 && search.trim().length === 0 ? (
-            <Combobox.Empty>No descriptions yet</Combobox.Empty>
+            <Combobox.Empty>{t("track.empty")}</Combobox.Empty>
           ) : null}
         </Combobox.Options>
       </Combobox.Dropdown>

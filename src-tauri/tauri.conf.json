@@ -21,7 +21,7 @@
         "readFile": true,
         "writeFile": true,
         "exists": true,
-        "scope": ["$HOME/.quicktracker/*", "$HOME/.quicktracker", "$HOME/*"]
+        "scope": ["$HOME/.quicktracker", "$HOME/.quicktracker/*"]
       },
       "path": {
         "all": true

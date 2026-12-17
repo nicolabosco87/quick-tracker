@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",

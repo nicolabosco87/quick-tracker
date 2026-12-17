@@ -12,15 +12,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [macos-latest, ubuntu-20.04, windows-latest]
+        # Tauri 1 links WebKitGTK 4.0. Ubuntu 22.04 still ships it.
+        # 20.04 is retired, and 24.04 moved that library to 4.1.
+        platform: [macos-latest, ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.platform }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Install dependencies (ubuntu only)
-        if: matrix.platform == 'ubuntu-20.04'
+        if: matrix.platform == 'ubuntu-22.04'
         # You can remove libayatana-appindicator3-dev if you don't use the system tray feature.
         run: |
           sudo apt-get update
@@ -35,14 +37,14 @@ jobs:
           workspaces: "./src-tauri -> target"
 
       - name: Sync node version and setup cache
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: "lts/*"
-          cache: "npm" # Set this to npm, yarn or pnpm.
+          node-version: "22"
+          cache: npm
 
       - name: Install frontend dependencies
         # If you don't have `beforeBuildCommand` configured you may want to build your frontend here too.
-        run: yarn install # Change this to npm, yarn or pnpm.
+        run: npm ci
 
       - name: Build the app
         uses: tauri-apps/tauri-action@v0

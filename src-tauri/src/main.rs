@@ -7,6 +7,27 @@ use tauri::Manager;
 use tauri::{CustomMenuItem, SystemTray, SystemTrayEvent, SystemTrayMenu, SystemTrayMenuItem};
 use window_shadows::set_shadow;
 
+/// Creates `~/.quicktracker` and copies a legacy `~/qts.json` once.
+/// The webview allowlist can only see that directory, so this runs in the shell.
+fn ensure_tracker_directory() {
+    let Some(home) = tauri::api::path::home_dir() else {
+        return;
+    };
+
+    let directory = home.join(".quicktracker");
+    if std::fs::create_dir_all(&directory).is_err() {
+        return;
+    }
+
+    let current = directory.join("qts.json");
+    let legacy = home.join("qts.json");
+    if current.exists() || !legacy.is_file() {
+        return;
+    }
+
+    let _ = std::fs::copy(&legacy, &current);
+}
+
 // Learn more about Tauri commands at https://tauri.app/v1/guides/features/command
 #[tauri::command]
 
@@ -23,6 +44,7 @@ fn main() {
     #[allow(unused_mut)]
     let mut app = tauri::Builder::default()
         .setup(|app| {
+            ensure_tracker_directory();
             let window = app.get_window("main").unwrap();
             set_shadow(&window, true).expect("Unsupported platform!");
             Ok(())

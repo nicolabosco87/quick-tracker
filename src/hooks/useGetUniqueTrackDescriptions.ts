@@ -13,6 +13,6 @@ export const useGetUniqueTrackDescriptions = (): string[] => {
         }
         return prev;
       }, []),
-    []
+    [trackings]
   );
 };

@@ -23,5 +23,5 @@ export const useGetSliderMarks = (frequency: Frequency) => {
     }
 
     return marks;
-  }, []);
+  }, [frequency]);
 };

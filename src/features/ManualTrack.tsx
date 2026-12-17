@@ -1,14 +1,16 @@
 import { Button, Grid, Group, Select } from "@mantine/core";
-import { DatePicker, TimeInput } from "@mantine/dates";
-import { useForm, yupResolver } from "@mantine/form";
-import { showNotification } from "@mantine/notifications";
-import { IconCheck } from "@tabler/icons";
+import { DatePickerInput, TimeInput } from "@mantine/dates";
+import { useForm } from "@mantine/form";
+import { notifications } from "@mantine/notifications";
+import { IconCheck } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
 import { TrackDescriptionSelect } from "../components/TrackDescriptionSelect";
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
+import { applyDateInputValue, applyTimeInputValue, toDateInputValue, toTimeInputValue } from "../lib/date-input";
+import { yupFormValidator } from "../lib/yup-form";
 import { addTrack } from "../state/actions";
 import { state } from "../state/state";
 import { Frequency } from "../state/types";
@@ -20,11 +22,11 @@ interface IFormValues {
   startTime: Date;
 }
 
-const schema = Yup.object().shape({
+const schema = Yup.object({
   track: Yup.string().required(),
   duration: Yup.string().required(),
-  startDate: Yup.string().required(),
-  startTime: Yup.string().required(),
+  startDate: Yup.date().required(),
+  startTime: Yup.date().required(),
 });
 
 export const ManualTrack = () => {
@@ -34,13 +36,14 @@ export const ManualTrack = () => {
   const frequenciesOptions = useFrequenciesOptions();
 
   const form = useForm<IFormValues>({
+    mode: "controlled",
     initialValues: {
       track: "",
       duration: String(frequency),
       startDate: new Date(),
       startTime: new Date(),
     },
-    validate: yupResolver(schema),
+    validate: yupFormValidator(schema),
   });
 
   const onSubmit = (values: IFormValues) => {
@@ -50,10 +53,11 @@ export const ManualTrack = () => {
       new Date(`${dayjs(values.startDate).format("YYYY-MM-DD")} ${dayjs(values.startTime).format("HH:mm:ss")}`)
     );
 
-    showNotification({
+    notifications.show({
       autoClose: 5000,
       message: "Tracking added",
-      icon: <IconCheck />,
+      color: "teal",
+      icon: <IconCheck size={18} />,
     });
 
     form.reset();
@@ -61,35 +65,50 @@ export const ManualTrack = () => {
 
   return (
     <>
-      <SectionTitle>Add track</SectionTitle>
+      <SectionTitle subtitle="Log something you forgot to capture from the reminder.">Add track</SectionTitle>
 
       <form onSubmit={form.onSubmit(onSubmit)}>
-        <Grid>
-          <Grid.Col xs={12} sm={6} md={4} lg={3}>
+        <Grid gap="md">
+          <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
             <TrackDescriptionSelect {...form.getInputProps("track")} />
           </Grid.Col>
-          <Grid.Col xs={12} sm={6} md={4} lg={3}>
+          <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
             <Select
               data={frequenciesOptions}
               label="Duration"
-              placeholder="insert duration"
+              placeholder="How long?"
               {...form.getInputProps("duration")}
             />
           </Grid.Col>
-        </Grid>
-
-        <Grid>
-          <Grid.Col xs={12} sm={6} md={4} lg={3}>
-            <DatePicker label="Date" {...form.getInputProps("startDate")} />
+          <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
+            <DatePickerInput
+              label="Date"
+              value={toDateInputValue(form.values.startDate)}
+              onChange={(value) => {
+                if (value) {
+                  form.setFieldValue("startDate", applyDateInputValue(value));
+                }
+              }}
+              error={form.errors.startDate}
+            />
           </Grid.Col>
-          <Grid.Col xs={12} sm={6} md={4} lg={3}>
-            <TimeInput label="Time" {...form.getInputProps("startTime")} />
+          <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
+            <TimeInput
+              label="Time"
+              value={toTimeInputValue(form.values.startTime)}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                if (!next) {
+                  return;
+                }
+                form.setFieldValue("startTime", applyTimeInputValue(form.values.startTime, next));
+              }}
+              error={form.errors.startTime}
+            />
           </Grid.Col>
-        </Grid>
-        <Grid>
-          <Grid.Col xs={12} sm={12} md={8} lg={6}>
-            <Group position="right" mt="md">
-              <Button type="submit">Add Track</Button>
+          <Grid.Col span={12}>
+            <Group justify="flex-end">
+              <Button type="submit">Add track</Button>
             </Group>
           </Grid.Col>
         </Grid>

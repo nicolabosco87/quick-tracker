@@ -1,5 +1,5 @@
-import { useMantineTheme } from "@mantine/core";
-import React, { useMemo } from "react";
+import { Text, useMantineTheme } from "@mantine/core";
+import { useMemo } from "react";
 import { PieChart } from "react-minimal-pie-chart";
 import { useSnapshot } from "valtio";
 import { calculateReminderMinutes, convertTime } from "../../../lib/utils";
@@ -17,22 +17,22 @@ export const TrackGraph = ({ dayTracks }: ITrackGraphProps) => {
   const getGraphColor = useGetGraphColor();
 
   const data = useMemo(() => {
-    let tracketMinutes = 0;
+    let trackedMinutes = 0;
     const groupedTracks: Record<string, number> = {};
 
-    dayTracks.tracks.forEach((t) => {
-      const trackTime = Number(t.duration ?? settings.frequency);
-      groupedTracks[t.description] = groupedTracks[t.description]
-        ? groupedTracks[t.description] + trackTime
+    dayTracks.tracks.forEach((track) => {
+      const trackTime = Number(track.duration ?? settings.frequency);
+      groupedTracks[track.description] = groupedTracks[track.description]
+        ? groupedTracks[track.description] + trackTime
         : trackTime;
-      tracketMinutes += trackTime;
+      trackedMinutes += trackTime;
     });
 
-    const untrackedMinutes = calculateReminderMinutes(settings).length * settings.frequency - tracketMinutes;
+    const untrackedMinutes = calculateReminderMinutes(settings).length * settings.frequency - trackedMinutes;
 
-    const graphData = Object.keys(groupedTracks).map((k, index) => ({
-      title: k,
-      value: groupedTracks[k],
+    const graphData = Object.keys(groupedTracks).map((description, index) => ({
+      title: description,
+      value: groupedTracks[description],
       color: getGraphColor(index),
     }));
 
@@ -40,26 +40,33 @@ export const TrackGraph = ({ dayTracks }: ITrackGraphProps) => {
       graphData.push({
         title: "Untracked",
         value: untrackedMinutes,
-        color: theme.colors.gray[1],
+        color: theme.colors.gray[2],
       });
     }
 
     return graphData;
   }, [dayTracks.tracks, getGraphColor, settings, theme.colors.gray]);
 
+  if (data.length === 0) {
+    return (
+      <Text c="dimmed" size="sm">
+        No activity to chart for this day.
+      </Text>
+    );
+  }
+
   return (
     <PieChart
       data={data}
       label={({ dataEntry }) => `${dataEntry.title}: ${convertTime(dataEntry.value * 60)}`}
       labelStyle={{
-        fontSize: "0.2rem",
-        background: "white",
-        borderRadius: "3px",
-        // fill: theme.primaryColor,
+        fontSize: "3px",
+        fill: theme.colors.dark[7],
+        fontFamily: "Inter, Segoe UI, system-ui, sans-serif",
       }}
-      style={{ maxHeight: 500 }}
-      radius={32}
-      labelPosition={100}
+      style={{ maxHeight: 420 }}
+      radius={34}
+      labelPosition={112}
       animate
     />
   );

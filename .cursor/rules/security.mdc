@@ -1,0 +1,46 @@
+---
+description: Security guidelines and mandatory checks
+alwaysApply: true
+---
+
+# Security Guidelines
+
+## Mandatory Security Checks
+
+Before **any** commit that touches backend logic, API endpoints, authentication, or data storage, ensure:
+
+- [ ] No hardcoded secrets (API keys, passwords, tokens).
+- [ ] All user inputs are validated.
+- [ ] SQL injection is prevented (parameterized queries only).
+- [ ] XSS is prevented (sanitized and escaped HTML/DOM updates).
+- [ ] CSRF protection is enabled where appropriate.
+- [ ] Authentication and authorization rules are verified.
+- [ ] Rate limiting is applied on sensitive endpoints.
+- [ ] Error messages do not leak sensitive data.
+
+## Secret Management
+
+```typescript
+// NEVER: Hardcoded secrets
+const apiKey = "sk-proj-xxxxx"
+
+// ALWAYS: Environment variables
+const apiKey = process.env.OPENAI_API_KEY
+
+if (!apiKey) {
+  throw new Error("OPENAI_API_KEY not configured")
+}
+```
+
+Keep secrets only in environment variables or secure secret managers. Never commit real secrets to the repository.
+
+## Security Response Protocol
+
+If a security issue is found:
+
+1. STOP immediately and avoid further feature work.
+2. Use the `security-reviewer` agent for a focused review.
+3. Fix CRITICAL issues before continuing.
+4. Rotate any exposed secrets and invalidate leaked tokens.
+5. Review the rest of the codebase for similar vulnerabilities.
+

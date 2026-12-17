@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Box,
   Button,
   Checkbox,
   Grid,
@@ -8,23 +7,26 @@ import {
   NumberInput,
   Paper,
   Select,
+  Stack,
   Switch,
   Text,
 } from "@mantine/core";
 import { TimeInput } from "@mantine/dates";
-import { useForm, yupResolver } from "@mantine/form";
-import { showNotification } from "@mantine/notifications";
-import { IconCheck, IconTrash } from "@tabler/icons";
+import { useForm } from "@mantine/form";
+import { notifications } from "@mantine/notifications";
+import { IconCheck, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import uniqid from "uniqid";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { SectionTitle } from "../components/SectionTitle";
 import { DEFAULT_FREQUENCY, DEFAULT_MAX_SUGGESTIONS } from "../consts";
 import { useFrequenciesOptions } from "../hooks/useFrequenciesOptions";
+import { applyTimeInputValue, toTimeInputValue } from "../lib/date-input";
+import { yupFormValidator } from "../lib/yup-form";
 import { updateSettings } from "../state/actions";
 import { state } from "../state/state";
 import { ActiveDay, Frequency, PopupPosition } from "../state/types";
+
 interface FormValues {
   frequency: string;
   maxSuggestions: number;
@@ -34,170 +36,163 @@ interface FormValues {
   temporaryDisabled: boolean;
 }
 
-const schema = Yup.object().shape({
+const schema = Yup.object({
   frequency: Yup.string().required(),
   ranges: Yup.array().of(
-    Yup.object().shape({
+    Yup.object({
       start: Yup.date().required("Start time is required"),
       end: Yup.date().required("End time is required"),
     })
   ),
 });
 
+const popupPositions = [
+  { value: PopupPosition.TopLeft, label: "Top left" },
+  { value: PopupPosition.TopCenter, label: "Top center" },
+  { value: PopupPosition.TopRight, label: "Top right" },
+  { value: PopupPosition.MiddleLeft, label: "Middle left" },
+  { value: PopupPosition.MiddleCenter, label: "Middle center" },
+  { value: PopupPosition.MiddleRight, label: "Middle right" },
+  { value: PopupPosition.BottomLeft, label: "Bottom left" },
+  { value: PopupPosition.BottomCenter, label: "Bottom center" },
+  { value: PopupPosition.BottomRight, label: "Bottom right" },
+];
+
 export const Settings = () => {
   const { settings } = useSnapshot(state);
   const frequencies = useFrequenciesOptions();
 
-  const { insertListItem, getInputProps, removeListItem, values, onSubmit } = useForm<FormValues>({
+  const { insertListItem, getInputProps, removeListItem, values, onSubmit, setFieldValue } = useForm<FormValues>({
+    mode: "controlled",
     initialValues: {
-      frequency: String(settings?.frequency) ?? String(DEFAULT_FREQUENCY),
+      frequency: settings?.frequency != null ? String(settings.frequency) : String(DEFAULT_FREQUENCY),
       maxSuggestions: settings?.maxSuggestions ?? DEFAULT_MAX_SUGGESTIONS,
-      ranges: settings?.ranges.map((r) => ({
-        start: dayjs(`2000-01-01 ${r.start}`).toDate(),
-        end: dayjs(`2000-01-01 ${r.end}`).toDate(),
+      ranges: settings?.ranges.map((range) => ({
+        start: dayjs(`2000-01-01 ${range.start}`).toDate(),
+        end: dayjs(`2000-01-01 ${range.end}`).toDate(),
       })),
       activeDays: settings.activeDays,
-      popupPosition: String(settings?.popupPosition) ?? String(),
+      popupPosition: settings?.popupPosition != null ? String(settings.popupPosition) : "",
       temporaryDisabled: settings.temporaryDisabled,
     },
-    validate: yupResolver(schema),
+    validate: yupFormValidator(schema),
   });
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = (formValues: FormValues) => {
     updateSettings({
-      frequency: Number(values.frequency) as Frequency,
-      maxSuggestions: Number(values.maxSuggestions),
-      ranges: values.ranges.map((r) => ({
-        start: dayjs(r.start).format("HH:mm"),
-        end: dayjs(r.end).format("HH:mm"),
+      frequency: Number(formValues.frequency) as Frequency,
+      maxSuggestions: Number(formValues.maxSuggestions),
+      ranges: formValues.ranges.map((range) => ({
+        start: dayjs(range.start).format("HH:mm"),
+        end: dayjs(range.end).format("HH:mm"),
       })),
-      activeDays: values.activeDays as ActiveDay[],
-      popupPosition: values.popupPosition as PopupPosition,
-      temporaryDisabled: values.temporaryDisabled,
+      activeDays: formValues.activeDays as ActiveDay[],
+      popupPosition: formValues.popupPosition as PopupPosition,
+      temporaryDisabled: formValues.temporaryDisabled,
     });
-    showNotification({
+    notifications.show({
       autoClose: 5000,
       message: "Settings updated",
-      icon: <IconCheck />,
+      color: "teal",
+      icon: <IconCheck size={18} />,
     });
   };
 
-  // Nested arrays: https://mantine.dev/form/nested/#nested-arrays
-  const rangeFields = values.ranges.map((item, index) => {
-    return (
-      <Group key={index} mt="xs" position="left">
-        <TimeInput {...getInputProps(`ranges.${index}.start`)} />
-        <TimeInput {...getInputProps(`ranges.${index}.end`)} />
-
-        <ActionIcon color="red" onClick={() => removeListItem("ranges", index)}>
-          <IconTrash size={16} />
-        </ActionIcon>
-      </Group>
-    );
-  });
-
   return (
     <>
-      <SectionTitle>Settings</SectionTitle>
+      <SectionTitle subtitle="Choose when reminders appear and where the popup sits.">Settings</SectionTitle>
       <form onSubmit={onSubmit(handleSubmit)}>
-        <Grid gutter={16} mb={20}>
-          <Grid.Col md={6}>
+        <Grid gap="md" mb="md">
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <Select label="Frequency" data={frequencies} {...getInputProps("frequency")} />
           </Grid.Col>
-          <Grid.Col md={6}>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <NumberInput label="Maximum suggestions" {...getInputProps("maxSuggestions")} min={1} />
           </Grid.Col>
-          <Grid.Col md={6}>
-            <Select
-              label="Popup Position"
-              data={[
-                {
-                  value: PopupPosition.TopLeft,
-                  label: "Top Left",
-                },
-                {
-                  value: PopupPosition.TopCenter,
-                  label: "Top Center",
-                },
-                {
-                  value: PopupPosition.TopRight,
-                  label: "Top Right",
-                },
-                {
-                  value: PopupPosition.MiddleLeft,
-                  label: "Middle Left",
-                },
-                {
-                  value: PopupPosition.MiddleCenter,
-                  label: "Middle Center",
-                },
-                {
-                  value: PopupPosition.MiddleRight,
-                  label: "Middle Right",
-                },
-                {
-                  value: PopupPosition.BottomLeft,
-                  label: "Bottom Left",
-                },
-                {
-                  value: PopupPosition.BottomCenter,
-                  label: "Bottom Center",
-                },
-                {
-                  value: PopupPosition.BottomRight,
-                  label: "Bottom Right",
-                },
-              ]}
-              {...getInputProps("popupPosition")}
-            />
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <Select label="Popup position" data={popupPositions} {...getInputProps("popupPosition")} />
           </Grid.Col>
-          <Grid.Col md={6}>
-            <Text size="sm" sx={{ fontWeight: 500 }} mb={5}>
-              Ranges
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <Text size="sm" fw={500} mb={6}>
+              Active hours
             </Text>
-            <Paper shadow="xs" p="md">
-              <Group position="apart" align="start">
-                <Box>{rangeFields}</Box>
+            <Paper withBorder p="md">
+              <Stack gap="xs">
+                {values.ranges.map((item, index) => (
+                  <Group key={`${item.start.toISOString()}-${index}`} wrap="nowrap" align="center">
+                    <TimeInput
+                      aria-label="Range start"
+                      value={toTimeInputValue(item.start)}
+                      onChange={(event) => {
+                        const next = event.currentTarget.value;
+                        if (!next) {
+                          return;
+                        }
+                        setFieldValue(`ranges.${index}.start`, applyTimeInputValue(item.start, next));
+                      }}
+                    />
+                    <TimeInput
+                      aria-label="Range end"
+                      value={toTimeInputValue(item.end)}
+                      onChange={(event) => {
+                        const next = event.currentTarget.value;
+                        if (!next) {
+                          return;
+                        }
+                        setFieldValue(`ranges.${index}.end`, applyTimeInputValue(item.end, next));
+                      }}
+                    />
+                    <ActionIcon
+                      color="red"
+                      variant="subtle"
+                      aria-label="Remove range"
+                      onClick={() => removeListItem("ranges", index)}
+                    >
+                      <IconTrash size={16} />
+                    </ActionIcon>
+                  </Group>
+                ))}
                 <Button
-                  color="green"
+                  type="button"
                   variant="light"
-                  onClick={() => insertListItem("ranges", { name: "", active: false, key: uniqid() })}
+                  color="teal"
+                  onClick={() =>
+                    insertListItem("ranges", {
+                      start: dayjs("2000-01-01 09:00").toDate(),
+                      end: dayjs("2000-01-01 18:00").toDate(),
+                    })
+                  }
                 >
-                  Add Range
+                  Add range
                 </Button>
-              </Group>
+              </Stack>
             </Paper>
           </Grid.Col>
-
-          <Grid.Col md={6}>
-            <Checkbox.Group orientation="vertical" label="Active days" withAsterisk {...getInputProps("activeDays")}>
-              <Checkbox value={ActiveDay.Sunday} label="Sunday" />
-              <Checkbox value={ActiveDay.Monday} label="Monday" />
-              <Checkbox value={ActiveDay.Tuesday} label="Tuesday" />
-              <Checkbox value={ActiveDay.Wednesday} label="Wednesday" />
-              <Checkbox value={ActiveDay.Thursday} label="Thuersday" />
-              <Checkbox value={ActiveDay.Friday} label="Friday" />
-              <Checkbox value={ActiveDay.Saturday} label="Saturday" />
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <Checkbox.Group label="Active days" {...getInputProps("activeDays")}>
+              <Stack gap={6} mt="xs">
+                <Checkbox value={ActiveDay.Sunday} label="Sunday" />
+                <Checkbox value={ActiveDay.Monday} label="Monday" />
+                <Checkbox value={ActiveDay.Tuesday} label="Tuesday" />
+                <Checkbox value={ActiveDay.Wednesday} label="Wednesday" />
+                <Checkbox value={ActiveDay.Thursday} label="Thursday" />
+                <Checkbox value={ActiveDay.Friday} label="Friday" />
+                <Checkbox value={ActiveDay.Saturday} label="Saturday" />
+              </Stack>
             </Checkbox.Group>
           </Grid.Col>
-        </Grid>
-
-        <Grid>
-          <Grid.Col md={6}>
-            <Text size="sm" sx={{ fontWeight: 500 }} mb={5}>
-              Disable temporary?
-            </Text>
+          <Grid.Col span={{ base: 12, md: 6 }}>
             <Switch
-              label="This will disabled all popups"
+              label="Pause reminders"
+              description="Hides every popup until you turn this off."
               color="red"
-              {...getInputProps("temporaryDisabled")}
-              defaultChecked={settings.temporaryDisabled}
+              {...getInputProps("temporaryDisabled", { type: "checkbox" })}
             />
           </Grid.Col>
         </Grid>
 
-        <Group position="right">
-          <Button type="submit">Save</Button>
+        <Group justify="flex-end">
+          <Button type="submit">Save settings</Button>
         </Group>
       </form>
     </>

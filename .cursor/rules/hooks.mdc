@@ -1,0 +1,67 @@
+---
+description: Guidelines for Cursor/Claude hook usage in this project
+alwaysApply: false
+---
+
+# Hooks System
+
+## Hook Types
+
+- **PreToolUse**: Before tool execution (validation, parameter modification).
+- **PostToolUse**: After tool execution (auto-format, checks).
+- **Stop**: When a session ends (final verification).
+
+## Example Global Hooks
+
+Typical global hooks (configured in `~/.cursor/settings.json` or similar) include:
+
+- **tmux reminder**: Suggests tmux for long-running commands.
+- **git push review**: Enforces a review before pushing.
+- **doc blocker**: Blocks creation of unnecessary `.md`/`.txt` files.
+- **PR creation**: Logs PR URL and CI status.
+- **Prettier**: Auto-formats JS/TS files after edits.
+- **TypeScript check**: Runs `tsc` after editing TS/TSX files.
+- **console.log warning/audit**: Flags `console.log` before commit/end of session.
+
+These can be selectively enabled per project if they match the workflow.
+
+## Auto-Accept Permissions
+
+Use auto-accept permissions with care:
+
+- Enable only for trusted, well-defined plans.
+- Disable for exploratory work or risky changes.
+- Avoid any \"dangerously-skip-permissions\" flags.
+
+Prefer configuring `allowedTools` in the relevant settings file instead of bypassing checks entirely.
+
+## TodoWrite Best Practices
+
+Use the Todo/timeline features to:
+
+- Track progress on multi-step tasks.
+- Verify understanding of instructions.
+- Enable real-time steering from the user.
+- Expose missing or out-of-order steps in a plan.
+
+## Path e artefatti da NON importare nel repo
+
+Per evitare di \"sporcare\" il repository con configurazioni locali o snapshot:
+
+- **NON** importare nel progetto file/cartelle provenienti da:
+  - `~/.cursor/mcps/**`
+  - `~/.cursor/snapshots/**`
+  - `~/.cursor/worktrees/**`
+  - `~/.cursor/terminals/**`
+  - `~/.cursor/projects/**/agent-transcripts/**`
+- Questi elementi sono artefatti locali (stato editor, snapshot git, terminali, trascrizioni) e non fanno parte delle rules/skills/commands/agents condivise.
+
+Solo il contenuto di:
+
+- `~/.cursor/rules/*`
+- `~/.cursor/skills/*`
+- `~/.cursor/commands/*`
+- `~/.cursor/agents/*`
+
+può essere valutato per l’import nel repository, come definito dal piano di allineamento.
+

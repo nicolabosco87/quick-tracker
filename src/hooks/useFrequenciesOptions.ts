@@ -1,7 +1,14 @@
-import { SelectItem } from "@mantine/core";
+import { ComboboxItem } from "@mantine/core";
 import { useMemo } from "react";
 
-export const useFrequenciesOptions = (): SelectItem[] => {
+const frequencyLabels: Record<string, string> = {
+  "1": "1 minute",
+  "15": "15 minutes",
+  "30": "30 minutes",
+  "60": "1 hour",
+};
+
+export const useFrequenciesOptions = (): ComboboxItem[] => {
   return useMemo(() => {
     const items = ["15", "30", "60"];
 
@@ -9,9 +16,9 @@ export const useFrequenciesOptions = (): SelectItem[] => {
       items.unshift("1");
     }
 
-    return items.map((i) => ({
-      value: i,
-      label: i,
+    return items.map((value) => ({
+      value,
+      label: frequencyLabels[value] ?? `${value} minutes`,
     }));
   }, []);
 };

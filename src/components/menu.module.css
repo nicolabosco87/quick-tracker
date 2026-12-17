@@ -1,0 +1,39 @@
+.nav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.link {
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-gray-4);
+  font-weight: 500;
+}
+
+.link:hover {
+  background: var(--mantine-color-dark-6);
+  color: white;
+}
+
+.link[data-active] {
+  background: var(--mantine-color-teal-filled);
+  color: white;
+}
+
+.link[data-active]:hover {
+  background: var(--mantine-color-teal-filled-hover);
+  color: white;
+}
+
+.version {
+  color: var(--mantine-color-gray-5);
+  font-size: 12px;
+  padding: 12px 8px 2px;
+}

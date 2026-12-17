@@ -1,5 +1,5 @@
-import { Button, Group, SimpleGrid, Tooltip } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { Button, Group, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
+import { useForm } from "@mantine/form";
 import { emit } from "@tauri-apps/api/event";
 import { getAll } from "@tauri-apps/api/window";
 import { useCallback } from "react";
@@ -7,23 +7,24 @@ import { useSnapshot } from "valtio";
 import * as Yup from "yup";
 import { TrackDescriptionSelect } from "../components/TrackDescriptionSelect";
 import { useGetUniqueTrackDescriptions } from "../hooks/useGetUniqueTrackDescriptions";
-
+import { yupFormValidator } from "../lib/yup-form";
 import { state } from "../state/state";
 
 interface IFormValues {
   track: string;
 }
 
-const schema = Yup.object().shape({
+const schema = Yup.object({
   track: Yup.string().required(),
 });
 
 export const Track = () => {
   const form = useForm<IFormValues>({
+    mode: "controlled",
     initialValues: {
       track: "",
     },
-    validate: yupResolver(schema),
+    validate: yupFormValidator(schema),
   });
   const {
     settings: { frequency, maxSuggestions },
@@ -31,17 +32,15 @@ export const Track = () => {
 
   const uniqueTracksDescriptions = useGetUniqueTrackDescriptions();
 
-  // Close window and restore size, position, route
   const minimizeAndReturn = async () => {
     const windows = getAll();
-    const popupWindow = windows.find((w) => w.label === "popup");
+    const popupWindow = windows.find((window) => window.label === "popup");
 
     if (popupWindow) {
-      popupWindow?.close();
+      popupWindow.close();
     }
   };
 
-  // Track and close window
   const addTrackAndCallback = useCallback(
     (track: string) => {
       emit("addTrack", {
@@ -61,28 +60,41 @@ export const Track = () => {
     [addTrackAndCallback]
   );
 
+  const suggestions = uniqueTracksDescriptions.slice(0, maxSuggestions);
+
   return (
-    <>
-      <SimpleGrid cols={2}>
-        {uniqueTracksDescriptions.slice(0, maxSuggestions).map((t) => (
-          <Tooltip label={t} key={t} openDelay={1000}>
-            <Button fullWidth onClick={() => addTrackAndCallback(t)}>
-              {t}
-            </Button>
-          </Tooltip>
-        ))}
-      </SimpleGrid>
+    <Stack gap="md">
+      <div>
+        <Text fw={600} size="lg">
+          What are you doing?
+        </Text>
+        <Text size="sm" c="dimmed">
+          Pick a recent activity or type a new one.
+        </Text>
+      </div>
+
+      {suggestions.length > 0 ? (
+        <SimpleGrid cols={2} spacing="xs">
+          {suggestions.map((description) => (
+            <Tooltip label={description} key={description} openDelay={600}>
+              <Button variant="light" color="teal" fullWidth onClick={() => addTrackAndCallback(description)}>
+                {description}
+              </Button>
+            </Tooltip>
+          ))}
+        </SimpleGrid>
+      ) : null}
 
       <form onSubmit={form.onSubmit(onSubmit)}>
         <TrackDescriptionSelect {...form.getInputProps("track")} />
 
-        <Group position="apart" mt="md">
-          <Button variant="outline" onClick={minimizeAndReturn}>
+        <Group justify="space-between" mt="md">
+          <Button variant="default" onClick={minimizeAndReturn}>
             Skip
           </Button>
-          <Button type="submit">Add Track</Button>
+          <Button type="submit">Add track</Button>
         </Group>
       </form>
-    </>
+    </Stack>
   );
 };

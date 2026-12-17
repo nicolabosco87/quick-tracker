@@ -1,0 +1,58 @@
+---
+description: TypeScript and React conventions for frontend projects
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# TypeScript + React Guidelines
+
+Follow the general coding rules from the project-wide standards.
+
+## Purpose
+
+Best practices for TypeScript/React development: structure, components, state, and typing.
+
+## Guidelines
+
+- Organize the project modularly, by feature
+- Clearly separate components, services, hooks, utilities
+- Use concise JSDoc for documentation
+
+### Components
+
+- Create small, reusable components
+- Follow the single responsibility principle
+- Use functional components with hooks
+- Avoid inline styles: prefer CSS modules or styled-components
+
+### State management
+
+- Use React Context only for necessary global state
+- Prefer local state for component-specific data
+
+### TypeScript best practices
+
+- Explicitly type parameters and return values
+- Avoid `any`
+- Use `interface` for complex objects
+- Apply generics for reusable functions/classes
+- Use utility types (`Partial<T>`, `Pick<T>`, `Omit<T>`, ...)
+
+## Example
+
+```tsx
+interface User {
+  id: number;
+  name: string;
+}
+
+const UserCard: React.FC<{ user: User }> = ({ user }) => <div>{user.name}</div>;
+```
+
+## Common mistakes
+
+- Components that are too large or have too many responsibilities
+- Excessive use of global state
+- Weak or missing typing
+- Use of inline styles
+

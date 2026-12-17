@@ -1,0 +1,70 @@
+---
+description: Jest testing guidelines for TypeScript and React
+globs: "**/*.{test,spec}.*"
+alwaysApply: false
+---
+
+# Jest + TypeScript + React Testing Guidelines
+
+Follow the general coding rules from the project-wide standards.
+
+## Purpose
+
+Guidelines for Jest unit tests in TypeScript/React.
+
+## Guidelines
+
+- Write clear and self-explanatory tests
+- Follow the AAA pattern (Arrange, Act, Assert)
+- Each test must be isolated and deterministic
+- Aim for at least **80%** coverage on branches, functions, lines, and statements
+- Test a single unit of functionality per test
+- Use descriptive names for files and test cases
+- Co-locate tests near implementation when appropriate
+- Group tests with `describe`, use `it`/`test` for individual cases
+- Use hooks (`beforeEach`, `afterEach`, etc.) for setup/teardown
+- Use `test.each` for parameterized tests
+
+### TypeScript best practices
+
+- Always type test files
+- Use type assertion only if necessary
+- Define interfaces for data/mocks
+- Use utility types (`Partial<T>`, `Pick<T>`, ...)
+- Import types from the tested module
+
+### React best practices
+
+- Use React Testing Library (not Enzyme)
+- Test behavior, not implementation
+- Query by roles/accessibility or text, not by test ID (if possible)
+- Use `data-testid` only if necessary
+- Simulate interactions with `userEvent` (not `fireEvent`)
+
+## Example
+
+```tsx
+describe("Button", () => {
+  it("calls onClick when clicked", () => {
+    const onClick = jest.fn();
+    render(<Button onClick={onClick} />);
+    userEvent.click(screen.getByRole("button"));
+    expect(onClick).toHaveBeenCalled();
+  });
+});
+```
+
+## Common mistakes
+
+- Non-isolated tests or tests depending on others
+- Using Enzyme instead of React Testing Library
+- Not typing mocks or test data
+- Testing implementation details instead of behavior
+
+## Recommended Workflow
+
+- For new features or bug fixes, prefer a **TDD** workflow:
+  - Use the `/tdd` command and the `tdd-workflow` skill.
+  - Let the `tdd-guide` agent help you write failing tests first, then minimal code to pass.
+- After significant changes, use `/verify` or the `verification-loop` skill to run a broader check (build, types, lint, tests, security).
+

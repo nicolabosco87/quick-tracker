@@ -1,0 +1,68 @@
+---
+description: Cypress testing guidelines
+globs: "**/*.cy.*"
+alwaysApply: false
+---
+
+# Cypress Testing Guidelines
+
+Follow the general coding rules from the project-wide standards.
+
+## Purpose
+
+Provide guidelines for writing clear, robust, and maintainable Cypress tests.
+
+## Guidelines
+
+- Organize tests with `describe` and `it` blocks
+- Each test must be independent
+- Use `beforeEach` for setup and state reset
+- Select elements only via `data-*` attributes (`data-cy`, `data-test`, `data-testid`)
+- Prefer `cy.get('[data-cy=\"selector\"]')` or custom commands
+- Use `cy.contains()` only if the text is essential
+- Handle values with aliases/closures, not JS variables
+- Avoid arbitrary `cy.wait`: synchronize with aliases or assertions
+- Do not start servers with `cy.exec`/`cy.task`: the server must already be running
+- Set a global `baseUrl`
+- Use fixtures for test data
+- Name files and tests descriptively
+- Comment only complex steps
+- Do not oversplit end-to-end tests
+- If you need to reset state, do it in `beforeEach` or with a custom task
+- Refer to official Cypress resources for advanced examples
+
+## Example
+
+```js
+// Example of a robust Cypress test
+
+describe("Login", () => {
+  beforeEach(() => {
+    cy.visit("/login");
+    cy.task("resetDb");
+  });
+
+  it("should allow user to log in", () => {
+    cy.get("[data-cy=username]").type("user");
+    cy.get("[data-cy=password]").type("pass");
+    cy.get("[data-cy=submit]").click();
+    cy.url().should("include", "/dashboard");
+  });
+});
+```
+
+## Common mistakes
+
+- Using generic CSS selectors
+- Depending on the state of other tests
+- Using `cy.wait` without reason
+- Not resetting state between tests
+
+## Recommended Workflow
+
+- Use Cypress mainly for browser-level E2E or high-level integration, in combination with:
+  - Jest unit tests and React Testing Library for component logic.
+  - Playwright (where applicable) for cross-browser E2E flows.
+- Strive for **80%+ overall coverage** across Jest/Playwright/Cypress.
+- For new work, consider using the `/tdd` command and `tdd-workflow` skill to design tests first, regardless of the chosen test runner.
+

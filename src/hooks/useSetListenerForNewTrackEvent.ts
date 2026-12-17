@@ -1,5 +1,5 @@
 import { UnlistenFn, listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { addTrack } from "../state/actions";
 import { Frequency } from "../state/types";
 

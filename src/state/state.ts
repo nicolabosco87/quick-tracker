@@ -42,7 +42,7 @@ export const loadFromDisk = async () => {
     const rawData = await readTextFile("qts.json", { dir: BaseDirectory.Home });
     const data = JSON.parse(rawData);
 
-    state.settings = { ...initialState.settings, ...data.settings } ?? initialState.settings;
+    state.settings = { ...initialState.settings, ...data.settings };
     state.trackings = data.trackings ?? initialState.trackings;
     state.version = version; // Set last version
     loadedFromDisk = true;

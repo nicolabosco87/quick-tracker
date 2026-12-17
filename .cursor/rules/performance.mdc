@@ -1,0 +1,54 @@
+---
+description: Performance and model usage guidelines for AI-assisted development
+alwaysApply: false
+---
+
+# Performance Optimization
+
+## Model Selection Strategy
+
+When using AI agents in this project, prefer cheaper/faster models for routine work and reserve heavier models for complex tasks:
+
+- **Lightweight models** (fast, cost-efficient):
+  - Pair programming and code generation.
+  - Worker agents in multi-agent systems.
+  - Simple refactors and small bug fixes.
+
+- **Default coding models** (best for everyday coding):
+  - Main development work.
+  - Orchestrating multi-agent workflows.
+  - Complex coding tasks and reviews.
+
+- **High-reasoning models**:
+  - Complex architectural decisions.
+  - Deep debugging and analysis tasks.
+
+## Context Window Management
+
+Be mindful of context window limits:
+
+- Avoid using the last ~20% of the context for:
+  - Large-scale refactoring.
+  - Features spanning many files.
+  - Complex cross-module debugging.
+- Prefer smaller, focused edits:
+  - Single-file changes.
+  - Independent utilities.
+  - Documentation updates.
+
+## Plan Mode and Deep Reasoning
+
+For complex tasks:
+
+1. Use Plan Mode to design the approach before editing code.
+2. Allow multiple critique/iteration rounds on the plan.
+3. Consider split-role sub-agents (architecture, security, tests) when appropriate.
+
+## Build Troubleshooting
+
+If the build or typecheck fails:
+
+1. Use the `build-error-resolver` agent or `/build-fix` command.
+2. Analyze error messages and fix issues incrementally.
+3. Re-run build/tests after each change.
+

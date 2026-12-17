@@ -1,0 +1,93 @@
+---
+description: Playwright end-to-end testing guidelines
+globs: "**/*.spec.ts"
+alwaysApply: false
+---
+
+# Playwright Testing Guidelines
+
+Follow the general coding rules from the project-wide standards.
+
+## Purpose
+
+Provide guidelines for writing clear, robust, and maintainable Playwright tests.
+
+## Guidelines
+
+- Organize tests with `test.describe` and `test` blocks
+- Each test must be independent and atomic
+- Use `test.beforeEach` for setup and state reset
+- Select elements using `page.locator()` with stable selectors (`data-testid`, `data-cy`, role-based)
+- Prefer `page.getByTestId("selector")` or `page.getByRole()` for accessibility
+- Use `page.getByText()` only when text content is semantically important
+- Handle async operations with `await` - Playwright auto-waits for elements
+- Use `page.waitForResponse()` or `page.waitForLoadState()` for network/loading states
+- Do not use arbitrary timeouts: rely on Playwright's built-in waiting mechanisms
+- Configure `baseURL` in `playwright.config.ts`
+- Use fixtures and Page Object Model for complex interactions
+- Name test files with `.spec.ts` or `.test.ts` extension
+- Use descriptive test names that describe user scenarios
+- Comment only complex business logic, not basic interactions
+- Group related tests in `describe` blocks by feature/page
+- Use `test.step()` for complex test scenarios to improve reporting
+- Reset state using global setup/teardown or database utilities
+- Refer to official Playwright documentation for advanced patterns
+
+## Example
+
+```typescript
+// Example of a robust Playwright test
+
+import { test, expect } from "@playwright/test";
+
+test.describe("Login Flow", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/login");
+    // Reset state if needed
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test("should allow user to log in successfully", async ({ page }) => {
+    await test.step("Enter credentials", async () => {
+      await page.getByTestId("username").fill("user@example.com");
+      await page.getByTestId("password").fill("securePassword");
+    });
+
+    await test.step("Submit form", async () => {
+      await page.getByRole("button", { name: "Sign In" }).click();
+    });
+
+    await test.step("Verify successful login", async () => {
+      await expect(page).toHaveURL(/.*dashboard/);
+      await expect(page.getByText("Welcome back")).toBeVisible();
+    });
+  });
+
+  test("should show error for invalid credentials", async ({ page }) => {
+    await page.getByTestId("username").fill("invalid@example.com");
+    await page.getByTestId("password").fill("wrongpassword");
+    await page.getByRole("button", { name: "Sign In" }).click();
+
+    await expect(page.getByText("Invalid credentials")).toBeVisible();
+    await expect(page).toHaveURL("/login");
+  });
+});
+```
+
+## Common mistakes
+
+- Using unstable CSS selectors instead of semantic locators
+- Not using `await` for async operations
+- Depending on test execution order or shared state
+- Using `setTimeout` or `page.waitForTimeout()` instead of proper waiting
+- Not resetting state between tests
+- Over-complex test scenarios that should be split
+- Ignoring Playwright's built-in accessibility testing capabilities
+
+## Recommended Workflow
+
+- Use this rule together with:
+  - The `/e2e` command and `e2e-runner` or `agent-browser-runner` agents for orchestrated E2E suites.
+  - The `/tdd` command for lower-level tests when driving features TDD-first.
+- Keep E2E tests focused on **critical user journeys** and rely on unit/integration tests for detailed logic coverage, still targeting **80%+ overall coverage** at project level.
+

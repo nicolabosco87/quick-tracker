@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { PopupPosition, Settings } from "../state/types";
 import { calculateReminderMinutes } from "./utils";
 

@@ -1,8 +1,8 @@
-import { ActionIcon, Group } from "@mantine/core";
-import { openConfirmModal } from "@mantine/modals";
-import { IconEdit, IconTrash } from "@tabler/icons";
+import { ActionIcon, Group, Table, Text } from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { IconEdit, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import React, { useState } from "react";
+import { useState } from "react";
 import { deleteTrack } from "../../../state/actions";
 import { Track } from "../../../state/types";
 import { TrackRowEdit } from "./TrackRowEdit";
@@ -12,36 +12,40 @@ interface ITrackRowProps {
 }
 
 export const TrackRow = ({ track }: ITrackRowProps) => {
-  const [editMode, seteditMode] = useState(false);
-
-  const onComplete = () => seteditMode(false);
+  const [editMode, setEditMode] = useState(false);
 
   const openDeleteConfirm = () =>
-    openConfirmModal({
-      title: "Are you sure to delete this tracking?",
-      labels: { confirm: "Confirm", cancel: "Cancel" },
+    modals.openConfirmModal({
+      title: "Delete this tracking?",
+      children: (
+        <Text size="sm">
+          {track.description} at {dayjs(track.startTime).format("HH:mm")} will be removed.
+        </Text>
+      ),
+      labels: { confirm: "Delete", cancel: "Cancel" },
+      confirmProps: { color: "red" },
       onConfirm: () => deleteTrack(track.id),
     });
 
   if (editMode) {
-    return <TrackRowEdit track={track} onComplete={onComplete} />;
+    return <TrackRowEdit track={track} onComplete={() => setEditMode(false)} />;
   }
 
   return (
-    <tr key={track.startTime.toString()}>
-      <td>{dayjs(track.startTime).format("HH:mm")}</td>
-      <td>{track.description}</td>
-      <td>{track.duration}</td>
-      <td>
-        <Group position="right" spacing={5}>
-          <ActionIcon variant="filled" color="ocean-blue" onClick={() => seteditMode(true)}>
-            <IconEdit size={14} />
+    <Table.Tr>
+      <Table.Td>{dayjs(track.startTime).format("HH:mm")}</Table.Td>
+      <Table.Td>{track.description}</Table.Td>
+      <Table.Td>{track.duration} min</Table.Td>
+      <Table.Td>
+        <Group justify="flex-end" gap={6} wrap="nowrap">
+          <ActionIcon variant="light" color="teal" onClick={() => setEditMode(true)} aria-label="Edit track">
+            <IconEdit size={16} />
           </ActionIcon>
-          <ActionIcon variant="filled" color="red.9" onClick={openDeleteConfirm}>
-            <IconTrash size={14} />
+          <ActionIcon variant="light" color="red" onClick={openDeleteConfirm} aria-label="Delete track">
+            <IconTrash size={16} />
           </ActionIcon>
         </Group>
-      </td>
-    </tr>
+      </Table.Td>
+    </Table.Tr>
   );
 };

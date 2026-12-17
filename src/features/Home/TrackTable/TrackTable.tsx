@@ -1,5 +1,4 @@
-import { Table } from "@mantine/core";
-import React from "react";
+import { Table, Text } from "@mantine/core";
 import { IDayTracks } from "../Home";
 import { TrackRow } from "./TrackRow";
 
@@ -8,21 +7,29 @@ type TTrackTableProps = {
 };
 
 export const TrackTable = ({ dayTracks }: TTrackTableProps) => {
+  if (dayTracks.tracks.length === 0) {
+    return (
+      <Text c="dimmed" size="sm">
+        Nothing tracked on this day.
+      </Text>
+    );
+  }
+
   return (
-    <Table>
-      <thead>
-        <tr>
-          <th>Description</th>
-          <th>Hour</th>
-          <th>Duration</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        {dayTracks.tracks.map((t) => (
-          <TrackRow key={t.id} track={t} />
+    <Table highlightOnHover verticalSpacing="sm">
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th>Time</Table.Th>
+          <Table.Th>Description</Table.Th>
+          <Table.Th>Duration</Table.Th>
+          <Table.Th />
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {dayTracks.tracks.map((track) => (
+          <TrackRow key={track.id} track={track} />
         ))}
-      </tbody>
+      </Table.Tbody>
     </Table>
   );
 };

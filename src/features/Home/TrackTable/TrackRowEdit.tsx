@@ -1,21 +1,29 @@
-import { ActionIcon, Group, Select, TextInput } from "@mantine/core";
-import { DatePicker, TimeInput } from "@mantine/dates";
-import { useForm, yupResolver } from "@mantine/form";
-import { IconArrowBackUp, IconDeviceFloppy } from "@tabler/icons";
+import { ActionIcon, Group, Select, Stack, Table } from "@mantine/core";
+import { DatePickerInput, TimeInput } from "@mantine/dates";
+import { useForm } from "@mantine/form";
+import { IconArrowBackUp, IconDeviceFloppy } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import React from "react";
 import * as Yup from "yup";
+import { TrackDescriptionSelect } from "../../../components/TrackDescriptionSelect";
 import { useFrequenciesOptions } from "../../../hooks/useFrequenciesOptions";
+import { applyDateInputValue, applyTimeInputValue, toDateInputValue, toTimeInputValue } from "../../../lib/date-input";
+import { yupFormValidator } from "../../../lib/yup-form";
 import { editTrack } from "../../../state/actions";
 import { Frequency, Track } from "../../../state/types";
-import { TrackDescriptionSelect } from "../../../components/TrackDescriptionSelect";
 
 interface ITrackRowEditProps {
   track: Track;
   onComplete: () => void;
 }
 
-const schema = Yup.object().shape({
+interface IFormValues {
+  startDate: Date;
+  startTime: Date;
+  duration: string;
+  description: string;
+}
+
+const schema = Yup.object({
   startDate: Yup.date().required(),
   startTime: Yup.date().required(),
   duration: Yup.string().required(),
@@ -25,19 +33,22 @@ const schema = Yup.object().shape({
 export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
   const frequenciesOptions = useFrequenciesOptions();
 
-  const { getInputProps, values, validate } = useForm({
+  const { getInputProps, values, validate, setFieldValue } = useForm<IFormValues>({
+    mode: "controlled",
     initialValues: {
       startDate: new Date(track.startTime),
       startTime: new Date(track.startTime),
       duration: String(track.duration),
       description: track.description,
     },
-    validate: yupResolver(schema),
+    validate: yupFormValidator(schema),
   });
 
   const handleSubmit = () => {
     const result = validate();
-    if (result.hasErrors) return;
+    if (result.hasErrors) {
+      return;
+    }
 
     editTrack({
       ...track,
@@ -50,35 +61,55 @@ export const TrackRowEdit = ({ track, onComplete }: ITrackRowEditProps) => {
     onComplete();
   };
 
-  const undo = () => onComplete();
-
   return (
-    <tr key={track.startTime.toString()}>
-      <td>
-        <DatePicker {...getInputProps("startDate")} />
-        <TimeInput {...getInputProps("startTime")} />
-      </td>
-      <td>
-        <TrackDescriptionSelect {...getInputProps("description")} />
-      </td>
-      <td>
+    <Table.Tr>
+      <Table.Td>
+        <Stack gap={6}>
+          <DatePickerInput
+            aria-label="Date"
+            value={toDateInputValue(values.startDate)}
+            onChange={(value) => {
+              if (value) {
+                setFieldValue("startDate", applyDateInputValue(value));
+              }
+            }}
+            error={getInputProps("startDate").error}
+          />
+          <TimeInput
+            aria-label="Time"
+            value={toTimeInputValue(values.startTime)}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (!next) {
+                return;
+              }
+              setFieldValue("startTime", applyTimeInputValue(values.startTime, next));
+            }}
+            error={getInputProps("startTime").error}
+          />
+        </Stack>
+      </Table.Td>
+      <Table.Td>
+        <TrackDescriptionSelect {...getInputProps("description")} label="" />
+      </Table.Td>
+      <Table.Td>
         <Select
           data={frequenciesOptions}
-          label="Duration"
-          placeholder="insert duration"
+          aria-label="Duration"
+          placeholder="Duration"
           {...getInputProps("duration")}
         />
-      </td>
-      <td>
-        <Group position="right" spacing={5}>
-          <ActionIcon onClick={undo} variant="outline" color="green">
-            <IconArrowBackUp size={14} />
+      </Table.Td>
+      <Table.Td>
+        <Group justify="flex-end" gap={6} wrap="nowrap">
+          <ActionIcon onClick={onComplete} variant="default" aria-label="Cancel edit">
+            <IconArrowBackUp size={16} />
           </ActionIcon>
-          <ActionIcon variant="filled" color="ocean-blue" type="submit" onClick={handleSubmit}>
-            <IconDeviceFloppy size={14} />
+          <ActionIcon variant="filled" color="teal" onClick={handleSubmit} aria-label="Save track">
+            <IconDeviceFloppy size={16} />
           </ActionIcon>
         </Group>
-      </td>
-    </tr>
+      </Table.Td>
+    </Table.Tr>
   );
 };

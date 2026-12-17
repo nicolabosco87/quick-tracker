@@ -1,11 +1,12 @@
-import styled from "@emotion/styled";
-import { Alert, AppShell, Box, Navbar } from "@mantine/core";
+import { Alert, AppShell } from "@mantine/core";
+import { IconAlertCircle, IconSquare, IconX } from "@tabler/icons-react";
 import { appWindow } from "@tauri-apps/api/window";
-import { ReactNode, useLayoutEffect, useState } from "react";
-import { useIsDevice } from "../hooks/mediaHooks";
-import { Menu } from "./Menu";
+import { ReactNode } from "react";
 import { useSnapshot } from "valtio";
+import { useIsDevice } from "../hooks/mediaHooks";
 import { state } from "../state/state";
+import classes from "./layout.module.css";
+import { Menu } from "./Menu";
 
 type TLayoutProps = {
   children: ReactNode;
@@ -13,82 +14,54 @@ type TLayoutProps = {
 
 export const Layout = ({ children }: TLayoutProps) => {
   const isDevice = useIsDevice();
-
   const {
     settings: { temporaryDisabled },
   } = useSnapshot(state);
-  const TitleBar = styled.div`
-    height: 30px;
-    background: ${(theme) => `${theme.theme.colors["ocean-blue"][5]};`}
-    user-select: none;
-    display: flex;
-    justify-content: space-between;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-
-    .titlebar__appTitle {
-      font-weight: 500;
-      color: white;
-      padding-left: 10px;
-      line-height: 30px;
-      font-size: 14px;
-    }
-
-    .titlebar__button {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      width: 30px;
-      height: 30px;
-    }
-    .titlebar__button:hover {
-      background: ${(theme) => `${theme.theme.colors["ocean-blue"][4]};`}
-    }
-  `;
 
   return (
-    <>
-      <TitleBar data-tauri-drag-region>
-        <div className="titlebar__appTitle">Quick Tracker</div>
-        <div>
-          <div className="titlebar__button" id="titlebar-maximize" onClick={() => appWindow.toggleMaximize()}>
-            <img src="https://api.iconify.design/mdi:window-maximize.svg" alt="maximize" />
-          </div>
-          <div className="titlebar__button" id="titlebar-close" onClick={() => appWindow.hide()}>
-            <img src="https://api.iconify.design/mdi:close.svg" alt="close" />
-          </div>
+    <AppShell
+      header={{ height: 40 }}
+      navbar={{ width: isDevice ? 72 : 232, breakpoint: 0 }}
+      padding="lg"
+    >
+      {/* The Tauri window is created without native decorations. */}
+      <AppShell.Header className={classes.titlebar} data-tauri-drag-region>
+        <div className={classes.brand} data-tauri-drag-region>
+          <span className={classes.brandMark} />
+          Quick Tracker
         </div>
-      </TitleBar>
-      <AppShell
-        padding="md"
-        navbar={
-          <Navbar
-            width={{ base: isDevice ? 70 : 230 }}
-            sx={(theme) => ({
-              background: theme.fn.linearGradient(35, theme.colors["gray"][3], theme.colors["gray"][0]),
-              transition: "width 0.2s",
-            })}
-            p="xs"
+        <div className={classes.windowControls}>
+          <button
+            type="button"
+            className={classes.windowButton}
+            aria-label="Maximize"
+            onClick={() => appWindow.toggleMaximize()}
           >
-            <Navbar.Section grow>
-              <Menu />
-            </Navbar.Section>
-          </Navbar>
-        }
-      >
-        <Box pt={30}>
-          {temporaryDisabled ? (
-            <Alert mb={20} color="red">
-              Quick Tracker currently disabled!
-            </Alert>
-          ) : null}
+            <IconSquare size={14} stroke={1.75} />
+          </button>
+          <button
+            type="button"
+            className={`${classes.windowButton} ${classes.windowButtonClose}`}
+            aria-label="Close"
+            onClick={() => appWindow.hide()}
+          >
+            <IconX size={16} stroke={1.75} />
+          </button>
+        </div>
+      </AppShell.Header>
 
-          {children}
-        </Box>
-      </AppShell>
-    </>
+      <AppShell.Navbar className={classes.navbar} p="sm">
+        <Menu />
+      </AppShell.Navbar>
+
+      <AppShell.Main className={classes.main}>
+        {temporaryDisabled ? (
+          <Alert mb="md" color="red" variant="light" icon={<IconAlertCircle size={18} />} title="Reminders paused">
+            Quick Tracker is currently disabled.
+          </Alert>
+        ) : null}
+        {children}
+      </AppShell.Main>
+    </AppShell>
   );
 };

@@ -1,5 +1,5 @@
-import { Divider, Text, Title } from "@mantine/core";
-import React, { ReactNode } from "react";
+import { Box, Text, Title } from "@mantine/core";
+import { ReactNode } from "react";
 
 type SectionTitleProps = {
   children: ReactNode;
@@ -8,18 +8,15 @@ type SectionTitleProps = {
 
 export const SectionTitle = ({ children, subtitle }: SectionTitleProps) => {
   return (
-    <>
-      <Title order={3} color="ocean-blue" mb={15}>
+    <Box mb="lg">
+      <Title order={2} size="h3" c="dark.8">
         {children}
       </Title>
-
-      {subtitle && (
-        <Text mb={10} size={"sm"}>
+      {subtitle ? (
+        <Text mt={4} size="sm" c="dimmed">
           {subtitle}
         </Text>
-      )}
-
-      <Divider mb={50} />
-    </>
+      ) : null}
+    </Box>
   );
 };

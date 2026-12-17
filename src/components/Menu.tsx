@@ -1,70 +1,70 @@
-import { Box, Button, ButtonProps, Stack, useMantineTheme } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
-import { IconListDetails, IconPencilPlus, IconSettings } from "@tabler/icons";
-import { useMemo } from "react";
+import { NavLink } from "@mantine/core";
+import { IconListDetails, IconPencilPlus, IconSettings } from "@tabler/icons-react";
+import { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIsDevice } from "../hooks/mediaHooks";
 import { version } from "../../package.json";
+import classes from "./menu.module.css";
 
-const useMenuButtonProps = (path: string): ButtonProps => {
+type MenuLinkProps = {
+  path: string;
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
+};
+
+const MenuLink = ({ path, label, icon, onClick }: MenuLinkProps) => {
   const location = useLocation();
   const isDevice = useIsDevice();
+  const active = location.pathname === path;
 
-  return useMemo(
-    () => ({
-      color: "ocean-blue",
-      variant: location.pathname === path ? "filled" : "default",
-      fullWidth: true,
-      sx: {
-        width: isDevice ? 40 : "100%",
-        height: 40,
-        padding: 0,
-        justifyContent: isDevice ? "center" : "flex-start",
-        paddingLeft: isDevice ? 0 : 15,
-        display: "inline-flex",
-      },
-    }),
-    [isDevice, location.pathname, path]
+  return (
+    <NavLink
+      className={classes.link}
+      label={isDevice ? undefined : label}
+      leftSection={icon}
+      active={active}
+      onClick={onClick}
+      aria-label={label}
+      styles={
+        isDevice
+          ? {
+              root: { justifyContent: "center", paddingInline: 0 },
+              section: { marginInlineEnd: 0 },
+            }
+          : undefined
+      }
+    />
   );
 };
 
 export const Menu = () => {
   const navigate = useNavigate();
-  const theme = useMantineTheme();
   const isDevice = useIsDevice();
 
-  const goToHome = () => navigate("/");
-  const goToManualTrack = () => navigate("/manual-track");
-  const goToSettings = () => navigate("/settings");
-
-  const homeProps = useMenuButtonProps("/");
-  const trackProps = useMenuButtonProps("/manual-track");
-  const settingsProps = useMenuButtonProps("/settings");
-
-  console.log(theme.colors.gray[9]);
-
   return (
-    <Stack align="left" sx={{ height: "100%", paddingTop: 30 }}>
-      <Stack align="center" justify="start" sx={{ flex: 1 }}>
-        <Button {...homeProps} onClick={goToHome} title="Track History" mt={10}>
-          <IconListDetails />
-          {!isDevice ? <Box ml={10}>Track History</Box> : null}
-        </Button>
-        <Button {...trackProps} onClick={goToManualTrack} title="Add Track">
-          <IconPencilPlus />
-          {!isDevice ? <Box ml={10}>Add Track</Box> : null}
-        </Button>
-        <Button {...settingsProps} onClick={goToSettings} title="Settings">
-          <IconSettings />
-          {!isDevice ? <Box ml={10}>Settings</Box> : null}
-        </Button>
-      </Stack>
-
-      {!isDevice && (
-        <Box fz="xs" sx={{ color: theme.colors.gray[7] }}>
-          Quick Tracker v{version}
-        </Box>
-      )}
-    </Stack>
+    <nav className={classes.nav}>
+      <div className={classes.links}>
+        <MenuLink
+          path="/"
+          label="Track History"
+          icon={<IconListDetails size={20} stroke={1.6} />}
+          onClick={() => navigate("/")}
+        />
+        <MenuLink
+          path="/manual-track"
+          label="Add Track"
+          icon={<IconPencilPlus size={20} stroke={1.6} />}
+          onClick={() => navigate("/manual-track")}
+        />
+        <MenuLink
+          path="/settings"
+          label="Settings"
+          icon={<IconSettings size={20} stroke={1.6} />}
+          onClick={() => navigate("/settings")}
+        />
+      </div>
+      {!isDevice ? <div className={classes.version}>Quick Tracker v{version}</div> : null}
+    </nav>
   );
 };

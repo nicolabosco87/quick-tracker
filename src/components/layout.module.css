@@ -1,0 +1,68 @@
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  background: var(--mantine-color-dark-8);
+  color: var(--mantine-color-gray-1);
+  border-bottom: 1px solid var(--mantine-color-dark-6);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  flex: 1;
+  padding-left: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.brandMark {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: linear-gradient(140deg, var(--mantine-color-teal-4), var(--mantine-color-teal-8));
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+}
+
+.windowControls {
+  display: flex;
+  height: 100%;
+}
+
+.windowButton {
+  width: 42px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--mantine-color-gray-4);
+  cursor: pointer;
+}
+
+.windowButton:hover {
+  background: var(--mantine-color-dark-5);
+  color: white;
+}
+
+.windowButtonClose:hover {
+  background: var(--mantine-color-red-7);
+  color: white;
+}
+
+.navbar {
+  background: var(--mantine-color-dark-8);
+  border-right: 1px solid var(--mantine-color-dark-6);
+}
+
+.main {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 280px at 100% -40px, rgba(15, 118, 110, 0.09), transparent 55%),
+    var(--mantine-color-gray-0);
+}

@@ -1,4 +1,18 @@
-table.mantine-DatePicker-month tbody tr td {
-  padding: 0;
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
 }
 
+body {
+  background: var(--mantine-color-gray-0);
+  color: var(--mantine-color-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

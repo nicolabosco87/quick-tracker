@@ -1,7 +1,7 @@
 import { Button, Group, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { emit } from "@tauri-apps/api/event";
-import { getAll } from "@tauri-apps/api/window";
+import { getAllWindows } from "@tauri-apps/api/window";
 import { useCallback } from "react";
 import { useSnapshot } from "valtio";
 import * as Yup from "yup";
@@ -35,11 +35,11 @@ export const Track = () => {
   const { t } = useTranslation();
 
   const minimizeAndReturn = async () => {
-    const windows = getAll();
+    const windows = await getAllWindows();
     const popupWindow = windows.find((window) => window.label === "popup");
 
     if (popupWindow) {
-      popupWindow.close();
+      await popupWindow.close();
     }
   };
 

@@ -1,4 +1,5 @@
-import { PhysicalPosition, WebviewWindow } from "@tauri-apps/api/window";
+import { PhysicalPosition } from "@tauri-apps/api/dpi";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useEffect } from "react";
 import { useSnapshot } from "valtio";
 import { translate } from "../lib/i18n";
@@ -42,9 +43,8 @@ export const useCheckIfReminderTime = () => {
           y: popupPosition.y,
         });
 
-        popupWindow.once("tauri://created", () => {
-          const position = new PhysicalPosition(popupPosition.x, popupPosition.y);
-          popupWindow.setPosition(position);
+        void popupWindow.once("tauri://created", () => {
+          void popupWindow.setPosition(new PhysicalPosition(popupPosition.x, popupPosition.y));
         });
       }
     }, 60000);

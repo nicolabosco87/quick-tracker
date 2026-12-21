@@ -12,7 +12,7 @@ Vacation mode, the active weekdays, and the time ranges all live in that functio
 
 [`src/state/state.ts`](../src/state/state.ts) holds a Valtio proxy. Components read it with `useSnapshot`. Actions in [`src/state/actions.ts`](../src/state/actions.ts) replace settings objects and tracking arrays instead of editing a copy the UI cannot see.
 
-A subscription writes the proxy to `~/.quicktracker/qts.json` after the file has been loaded. One file is enough: there is no server, and the history is the product. The Tauri allowlist permits that directory and nothing else under the home folder. The Rust shell creates the directory on startup and copies a legacy `~/qts.json` into it when the new file is missing, so existing installs keep their history without widening the allowlist.
+A subscription writes the proxy to `~/.quicktracker/qts.json` after the file has been loaded. One file is enough: there is no server, and the history is the product. The Tauri capability permits that directory and nothing else under the home folder. The Rust shell creates the directory on startup and copies a legacy `~/qts.json` into it when the new file is missing, so existing installs keep their history without widening the capability.
 
 ## Dates are revived on read, and `version` gates schema steps
 

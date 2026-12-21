@@ -1,13 +1,13 @@
-import { getAll } from "@tauri-apps/api/window";
+import { getAllWindows } from "@tauri-apps/api/window";
 import dayjs from "dayjs";
 import { ActiveDay, Settings, TrackingMode } from "../state/types";
 import { resolveTrackingMode } from "./tracking-mode";
 
-export const minimizeWindow = () => {
-  const windows = getAll();
-  if (windows.length > 0) {
-    const mainWindow = windows[0];
-    mainWindow.hide();
+export const minimizeWindow = async () => {
+  const windows = await getAllWindows();
+  const mainWindow = windows[0];
+  if (mainWindow) {
+    await mainWindow.hide();
   }
 };
 

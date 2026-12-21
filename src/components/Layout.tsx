@@ -1,6 +1,6 @@
 import { Alert, AppShell } from "@mantine/core";
 import { IconBeach, IconSquare, IconX } from "@tabler/icons-react";
-import { appWindow } from "@tauri-apps/api/window";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ReactNode } from "react";
 import { useSnapshot } from "valtio";
 import { useIsDevice } from "../hooks/mediaHooks";
@@ -37,7 +37,9 @@ export const Layout = ({ children }: TLayoutProps) => {
             type="button"
             className={classes.windowButton}
             aria-label={t("window.maximize")}
-            onClick={() => appWindow.toggleMaximize()}
+            onClick={() => {
+              void getCurrentWindow().toggleMaximize();
+            }}
           >
             <IconSquare size={14} stroke={1.75} />
           </button>
@@ -45,7 +47,9 @@ export const Layout = ({ children }: TLayoutProps) => {
             type="button"
             className={`${classes.windowButton} ${classes.windowButtonClose}`}
             aria-label={t("window.close")}
-            onClick={() => appWindow.hide()}
+            onClick={() => {
+              void getCurrentWindow().hide();
+            }}
           >
             <IconX size={16} stroke={1.75} />
           </button>

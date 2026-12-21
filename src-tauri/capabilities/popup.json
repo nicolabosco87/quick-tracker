@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "popup",
+  "description": "Reminder popup: read and write the tracker file, emit a new track, and close itself.",
+  "windows": ["popup"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "$HOME/.quicktracker" },
+        { "path": "$HOME/.quicktracker/" },
+        { "path": "$HOME/.quicktracker/qts.json" },
+        { "path": "$HOME/.quicktracker/*" },
+        { "path": "$HOME/.quicktracker/**/*" }
+      ]
+    }
+  ]
+}

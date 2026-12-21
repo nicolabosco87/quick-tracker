@@ -13,16 +13,16 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
   },
-  // to make use of `TAURI_DEBUG` and other env variables
-  // https://tauri.studio/v1/api/config#buildconfig.beforedevcommand
+  // to make use of `TAURI_ENV_DEBUG` and other env variables
+  // https://v2.tauri.app/reference/config/#buildconfig
   envPrefix: ["VITE_", "TAURI_"],
   build: {
-    // Tauri 1 webviews: WebView2 on Windows, modern WKWebView elsewhere.
-    target: process.env.TAURI_PLATFORM === "windows" ? "chrome105" : "safari15",
+    // Tauri webviews: WebView2 on Windows, modern WKWebView elsewhere.
+    target: process.env.TAURI_ENV_PLATFORM === "windows" ? "chrome105" : "safari15",
     // don't minify for debug builds
-    minify: !process.env.TAURI_DEBUG ? "esbuild" : false,
+    minify: !process.env.TAURI_ENV_DEBUG ? "esbuild" : false,
     // produce sourcemaps for debug builds
-    sourcemap: !!process.env.TAURI_DEBUG,
+    sourcemap: !!process.env.TAURI_ENV_DEBUG,
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),

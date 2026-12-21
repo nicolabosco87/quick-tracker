@@ -1,5 +1,6 @@
-import { save } from "@tauri-apps/api/dialog";
-import { writeTextFile } from "@tauri-apps/api/fs";
+import { isTauri } from "@tauri-apps/api/core";
+import { save } from "@tauri-apps/plugin-dialog";
+import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { ExportFormat } from "./export-tracks";
 
 export type SaveExportResult = { status: "saved"; location: string } | { status: "cancelled" };
@@ -9,8 +10,8 @@ const MIME_TYPE: Record<ExportFormat, string> = {
   json: "application/json",
 };
 
-/** The desktop shell injects this; the plain Vite page does not. */
-const isTauriRuntime = (): boolean => typeof window !== "undefined" && "__TAURI_IPC__" in window;
+/** The desktop shell sets this flag; the plain Vite page does not. */
+const isTauriRuntime = (): boolean => isTauri();
 
 const downloadInBrowser = (filename: string, contents: string, mimeType: string): void => {
   const blob = new Blob([contents], { type: `${mimeType};charset=utf-8` });

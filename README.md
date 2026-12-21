@@ -17,7 +17,7 @@ flowchart LR
 - React 19 and TypeScript, bundled with Vite
 - Mantine 9 for the interface
 - Valtio for the in-memory state
-- Tauri 1 for the tray, hide-on-close, and a signed updater
+- Tauri 2 for the tray, hide-on-close, and a signed updater
 - Vitest for the schedule, export, settings migration, and week summary
 
 The interface is available in English, Italian, French, Spanish, and German.
@@ -36,7 +36,7 @@ Those rules are pure functions in [`src/lib/utils.tsx`](src/lib/utils.tsx). The 
 
 History and settings are one JSON file: `~/.quicktracker/qts.json` (`%USERPROFILE%\.quicktracker\qts.json` on Windows).
 
-The Tauri filesystem allowlist can read and write that directory only. On startup the shell creates the directory and, if the new file is missing, copies a legacy `~/qts.json` into it. The webview never receives access to the rest of the home folder. Export uses the save dialog, which grants the single path you pick.
+The Tauri filesystem capability can read and write that directory only. On startup the shell creates the directory and, if the new file is missing, copies a legacy `~/qts.json` into it. The webview never receives access to the rest of the home folder. Export uses the save dialog, which grants the single path you pick.
 
 Dates are ISO strings on disk and `Date` values in memory. The load path is the small versioned normalize step described in [`docs/architecture.md`](docs/architecture.md).
 
@@ -72,4 +72,4 @@ Export asks for an inclusive date range and writes CSV or JSON. CSV quoting and 
 
 [`docs/architecture.md`](docs/architecture.md) covers why the schedule is pure, why state is a Valtio proxy saved as JSON, and how the version field is used on load.
 
-A Tauri 2 upgrade is real work and is intentionally not in progress. The desktop shell stays on Tauri 1 until the checks above stay green.
+The desktop shell is Tauri 2. Filesystem, dialog, and updater access live in plugins, and the windows that may use them are listed in `src-tauri/capabilities`.

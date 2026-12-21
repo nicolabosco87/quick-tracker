@@ -58,15 +58,21 @@ Pull requests run lint, types, and Vitest. Tagged `v*` pushes run the desktop re
 
 ## Screenshots
 
-Home: the day you select, a chart, and the entries for that day. The same screen has a week review that sums time by description and shows active hours with nothing logged.
+Home: the day you select, a chart, and the entries for that day.
 
 ![Track history on the home screen](docs/assets/home.png)
+
+The same screen has a week review that sums time by description and shows active hours with nothing logged.
+
+![Week review of tracked time](docs/assets/week.png)
 
 The reminder lists recent descriptions so logging the next block takes one step.
 
 ![Reminder popup](docs/assets/popup.png)
 
 Export asks for an inclusive date range and writes CSV or JSON. CSV quoting and spreadsheet formula neutralization are covered in [`src/lib/export-tracks.test.ts`](src/lib/export-tracks.test.ts).
+
+![Export tracks for a date range](docs/assets/export.png)
 
 ## Further reading
 

@@ -1,19 +1,43 @@
 {
-  "version": "0.2.4",
+  "version": "1.0.1",
   "notes": "See the assets to download and install this version.",
-  "pub_date": "2024-09-24T12:36:56.861Z",
+  "pub_date": "2026-12-21T16:13:10.483Z",
   "platforms": {
-    "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSG1XS3U1a0gyOFVCZTcyMy9jTnNaSEtPU242bHRiV08zcC94Wlk0ck5JT1NpTHlEUENWV3l5cjNyR3dJN05oUGJmTHRnd2dweEJWVWRjOGhVU1lEMVFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI3MTgxMTI2CWZpbGU6cXVpY2stdHJhY2tlci5hcHAudGFyLmd6CmQ4QjlsSHRCRGRtVU5vWkZWeGcwWk42Unp4cTd5WDB4cldTZVJwRFdDeWtTZUpZUGxPWW1KdVhwUGxlemUzbG1DWkRGeTEvOXdqclRmR2RLa0FUaURnPT0K",
-      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v0.2.4/quick-tracker_aarch64.app.tar.gz"
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHBnNDc0bnkwbCt0aHZ4QStaUCtDMnpvWVIwZmppbWVxMG5oRm1XOE9QekZGb3NaWmYrN0R5T29ON2RNSW1tYVo5dk5rbC9Icm9wT3NlQS9iK0hrOUFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDc0CWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF94NjRfZW4tVVMubXNpLnppcAl2ZXJzaW9uOjAuMi40Cmt4VTNSa3JROTBYcndsVXA5SUZqeWpnZTNvM043WWJlc043RnUxS240YUhkTUZIdWwvYmpWSm1EdDNBTHhUdyt0MEU1NktKMWVZUnNURjB1ZXg4UkJ3PT0K",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_x64_en-US.msi.zip"
+    },
+    "windows-x86_64-msi": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHQ5L3Zpa0REbU54OWJJVFdPQzh3WWhrdjlhOGlSZUoxTy9DaHd2ZTBZTVhRVGFTdkVyejNVdTNEV01GWS9PVW0xTG1EMUVYcGtJNUt6d2t1akdBend3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDc0CWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yLjQKeENOVHRtSC9kZmpZejEySnZYb3RDYlBzLzJuM0NJcTJXSk9ycmE3Uy9HblJVcDJmWGJtbGdYRnduWHNtWTRlZm9pb0RzYVF6OTQ3a1BKMDZSQTYvQkE9PQo=",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_x64_en-US.msi"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHNBamI4MzZyTmU2MXB6WVJyQ3Z3MVE0QnEvaXgwUTMrUyswbHhSMjI1dnVZd1ppWXR5KzBWVkR2WlE3YW5CbytoMGhVeHZVb0VLcktDaUl2MGNrMmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDc0CWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjQKeHpVeGVzbjZVOGpOUXA4Qm1xVEcvRlk5WlpFem5icTRFcGhjQlhMVWFrTXhDQlBPS2RlY2UzRlh2dDlVNk1GSVFTMVZFNmVvekFwYzhzanNwOTFSQ3c9PQo=",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSG96MFAvSmhqVU5kR2lJMmlzRFp5T3FyNzhXMHMrWEdldjF0bEdkdlNVSXgzeElDWmdPUjRrTzMzemdwc2VHRWdSYjhoVnBxempQbC9wNUZNVk4wUUFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI3MTgxMzMzCWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF9hbWQ2NC5BcHBJbWFnZS50YXIuZ3oKUFVXanJSVm80MXNQQ0V2ajZtTStodTdaS1MzQlBZeXJWTnZjOVZJbGtOejlrQmxSR3FYWFJJclo5VHdHZzZ0ZXNPQS9ZcFRZcjFhWmlmRWkrdDFjRGc9PQo=",
-      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v0.2.4/quick-tracker_0.2.4_amd64.AppImage.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHF4S3Bub3F0RUg4ZktDdDZpLzVlYmMzREwraFh5clp4M1B3MVhSY1lnY1RkcmpuVEdFa0RPclBrcjlzQXlBSUt4czlnMFJLZG0wdFUxc2FnVnhuQUFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDYxCWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF9hbWQ2NC5BcHBJbWFnZS50YXIuZ3oJdmVyc2lvbjowLjIuNAp0YitoOHgzMWRocnpldWxtRlhHYUQxaXVoeEpoc0VTREtjeER2K2R3Q0RNM2xzUkI3Z0dlbWswS2lRRnV2dTVpRjVLbHVBWGtVUnpTRUJFR1E4Q1pCQT09Cg==",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_amd64.AppImage.tar.gz"
     },
-    "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSG8zN2lGV1d1Z3Y3aVlIeFZSYzJPYkhIT25tTjNKVWNKMHg2RWYvNElWOU52SWdBbjVKcExoRGJmc1dqZTEvYmwySUFaZFZiUER2MUU4YWplUVM0c1FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzI3MTgxNDEyCWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF94NjRfZW4tVVMubXNpLnppcApwcXR0WGRZUXRncTRsNjFuaGY5ZFplMVBrTkc4cjF6YkFvdGk0ZEcrVEtId1g3WXN5RDczd2xyRE81cVlLZmxPSWNVNzJZZDNNbXozWmFlMTdwRzdEUT09Cg==",
-      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v0.2.4/quick-tracker_0.2.4_x64_en-US.msi.zip"
+    "linux-x86_64-appimage": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSGxyV0tzbDRvVHM4RUprbVhOM1VhTXB6ZUZhRHBCYzNSQjdNUFE3aTRlSHhZK1k3SVN5SjBhYTR6R0hRWEdTbTJEUGUrWkw0QW1PL1NvSmhoeHhWUlFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDYxCWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMi40CkVaZktWNjVoNXhCSEFMUnd4Qk5TNCs4elg3SjB5MDcvZmdmelpaL1BURGE4VTJtYStlM2xuSVNZdmkwWFdVS2xqN3ZxL0hrTmwyTGE2Y3I3ekY5WERnPT0K",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_amd64.AppImage"
+    },
+    "linux-x86_64-deb": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSGovNCtSUDkzQjBLc08xd3ZLMlJ1M3F6aGpzMmJRQlJRZUJBTXgwaStGcWcvRnFtQUtHaW14MUhNbHE1eUhMYkczUi9QNkRDRWRiZVpSL1N3K29Kc0FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDYxCWZpbGU6cXVpY2stdHJhY2tlcl8wLjIuNF9hbWQ2NC5kZWIJdmVyc2lvbjowLjIuNApKeXlWQ2FRbEJhS0xCOHcvUEtuMTBzNUlKb0NQU0pFRXJZb3pTd1doL0RDa3pwbWQ0bThHVG5FbWtkNG1xZ25tYTg5VmZ6ZEZnd045RlNRTi9GUnlDUT09Cg==",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_0.2.4_amd64.deb"
+    },
+    "linux-x86_64-rpm": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSGpCOXB6U1F5aXpnUTlVSHNmdWdIUTdaNzZXQklwdnZMU0xjek1LQy9GcGo3aExkTWhUUjBzaHJVUXAyYnR3bXpxUlhidkdLSVpkRjU2eDArK0dKUWdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5MDYxCWZpbGU6cXVpY2stdHJhY2tlci0wLjIuNC0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjIuNAprdUdDbklvVkVjVHNFWG5zbUw2NVVUVlZIY29FclVscEJnVWF1ZDFxU0ZrWngvOTdUOGljUFpacTVOUGpGclJRWjJJRHNOeUk4NlJkWUlzZU55OHVEZz09Cg==",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker-0.2.4-1.x86_64.rpm"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHAyekZZc2lyYllCZFd4YkUzd2t4TUkvTHExcGJuR3BhQ3hOdVRyZGMrRkNxcmxGRjFpNVFyZ3E2WTRtK1FFaklXN0tFMlBuZURQaDJSUVZRRExKUXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5NTg1CWZpbGU6cXVpY2stdHJhY2tlci5hcHAudGFyLmd6CXZlcnNpb246MC4yLjQKcFJoVktRVVMzZzFUQXhaeU9FajlzZlU2STNXUzlvUDlTaDdEZTg2NnJadjFNUmdodjBPbFk0aEhwM0lOYTA2TGh1ZWhXTDNEd2FDWC9VcDh1UTdlQ0E9PQo=",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_aarch64.app.tar.gz"
+    },
+    "darwin-aarch64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQmVnK1c2a3BBSHAyekZZc2lyYllCZFd4YkUzd2t4TUkvTHExcGJuR3BhQ3hOdVRyZGMrRkNxcmxGRjFpNVFyZ3E2WTRtK1FFaklXN0tFMlBuZURQaDJSUVZRRExKUXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODY5NTg1CWZpbGU6cXVpY2stdHJhY2tlci5hcHAudGFyLmd6CXZlcnNpb246MC4yLjQKcFJoVktRVVMzZzFUQXhaeU9FajlzZlU2STNXUzlvUDlTaDdEZTg2NnJadjFNUmdodjBPbFk0aEhwM0lOYTA2TGh1ZWhXTDNEd2FDWC9VcDh1UTdlQ0E9PQo=",
+      "url": "https://github.com/nicolabosco87/quick-tracker/releases/download/v1.0.1/quick-tracker_aarch64.app.tar.gz"
     }
   }
 }
